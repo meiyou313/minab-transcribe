@@ -75,6 +75,10 @@ jobs:
           if [ -n "$ANDROID_KEYSTORE_B64" ]; then
             echo "$ANDROID_KEYSTORE_B64" | base64 -d > /tmp/minab-release.p12
             export ANDROID_KEYSTORE_FILE="/tmp/minab-release.p12"
+            DETECTED_ALIAS=$(keytool -list -keystore /tmp/minab-release.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASS" | awk -F',' '/PrivateKeyEntry/{print $1; exit}')
+            if [ -n "$DETECTED_ALIAS" ]; then
+              export ANDROID_KEY_ALIAS="$DETECTED_ALIAS"
+            fi
             gradle -p apps/android assembleRelease --no-daemon
             cp apps/android/app/build/outputs/apk/release/app-release.apk dist/minab-transcribe-0.1.1-android.apk
             rm -f /tmp/minab-release.p12
