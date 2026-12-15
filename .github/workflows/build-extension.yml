@@ -20,9 +20,10 @@ jobs:
           git -C third_party/tinyasr init
           git -C third_party/tinyasr remote add origin https://github.com/dkaraush/tinyasr.git
           git -C third_party/tinyasr sparse-checkout init --no-cone
-          git -C third_party/tinyasr sparse-checkout set /src /include /web/wasm /Cargo.toml /LICENSE
+          MSYS_NO_PATHCONV=1 git -C third_party/tinyasr sparse-checkout set src include web/wasm Cargo.toml LICENSE
           git -C third_party/tinyasr fetch --depth=1 --filter=blob:none origin fe093cb214523821999dc66caca0a5ba0d87c07e
           git -C third_party/tinyasr checkout FETCH_HEAD
+          ls -la third_party/tinyasr
 
       - name: Setup Rust (wasm32-unknown-unknown)
         uses: dtolnay/rust-toolchain@stable
@@ -38,7 +39,6 @@ jobs:
         shell: bash
         run: |
           mkdir -p apps/extension/wasm
-          export CARGO_PROFILE_RELEASE_TRIM_PATHS=all
           RUSTFLAGS="-C target-feature=+simd128" \
             cargo build --release --manifest-path third_party/tinyasr/web/wasm/Cargo.toml --target wasm32-unknown-unknown
           cp third_party/tinyasr/web/wasm/target/wasm32-unknown-unknown/release/tinyasr_web.wasm apps/extension/wasm/tinyasr.wasm
