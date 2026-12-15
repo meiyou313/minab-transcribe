@@ -48,8 +48,8 @@ def main() -> None:
         p = os.path.join(ROOT, "wasm", required)
         if not os.path.isfile(p):
             raise FileNotFoundError(f"Missing compiled WASM binary: {p}")
-    build_target("chrome", "manifest.chrome.json", "minab-transcribe-0.1.1-chrome.zip")
-    build_target("firefox", "manifest.firefox.json", "minab-transcribe-0.1.1-firefox.xpi")
+    build_target("chrome", "manifest.chrome.json", "minab-transcribe-0.1.2-chrome.zip")
+    build_target("firefox", "manifest.firefox.json", "minab-transcribe-0.1.2-firefox.xpi")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ data class ModelEntry(
     val gzFile: String,
     val sizeMb: Double,
     val languages: List<String>,
+    val countryCodes: List<String>,
     val flags: String,
     val nameFa: String,
     val nameEn: String,
@@ -68,6 +69,12 @@ class ModelManager(private val context: Context) {
             val o = arr.getJSONObject(i)
             val langsArr = o.getJSONArray("languages")
             val langs = (0 until langsArr.length()).map { langsArr.getString(it) }
+            val ccArr = o.optJSONArray("country_codes")
+            val countryCodes = if (ccArr != null) {
+                (0 until ccArr.length()).map { ccArr.getString(it) }
+            } else {
+                listOf("US")
+            }
             list.add(
                 ModelEntry(
                     id = o.getString("id"),
@@ -75,6 +82,7 @@ class ModelManager(private val context: Context) {
                     gzFile = o.getString("gz_file"),
                     sizeMb = o.getDouble("size_mb"),
                     languages = langs,
+                    countryCodes = countryCodes,
                     flags = o.optString("flags", ""),
                     nameFa = o.getString("name_fa"),
                     nameEn = o.getString("name_en")

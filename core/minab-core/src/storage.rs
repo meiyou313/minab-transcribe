@@ -100,6 +100,22 @@ impl HistoryStore {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct CustomWordRule {
+    pub from: String,
+    pub to: String,
+}
+
+impl Default for CustomWordRule {
+    fn default() -> Self {
+        Self {
+            from: String::new(),
+            to: String::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppSettings {
@@ -112,12 +128,34 @@ pub struct AppSettings {
     pub default_quality: usize,
     pub global_hotkey_enabled: bool,
     pub auto_paste: bool,
+    pub shortcut: String,
+    pub shortcut_mode: String,
+    pub overlay_style: String,
+    pub overlay_position: String,
+    pub paste_method: String,
+    pub append_trailing_space: bool,
+    pub auto_submit: bool,
+    pub clipboard_restore: bool,
+    pub audio_feedback: bool,
+    pub audio_volume: f32,
+    pub mute_while_recording: bool,
+    pub filler_word_removal: bool,
+    pub custom_words: Vec<CustomWordRule>,
+    pub unload_timeout_min: u32,
+    pub close_to_tray: bool,
+    pub start_hidden: bool,
+    pub autostart: bool,
+    pub llm_enabled: bool,
+    pub llm_url: String,
+    pub llm_api_key: String,
+    pub llm_model: String,
+    pub llm_prompt: String,
 }
 
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
-            ui_lang: "fa".to_string(),
+            ui_lang: "en".to_string(),
             theme_mode: "dark".to_string(),
             accent: "teal".to_string(),
             font_size: 15,
@@ -126,6 +164,28 @@ impl Default for AppSettings {
             default_quality: 4,
             global_hotkey_enabled: true,
             auto_paste: true,
+            shortcut: "Ctrl+Shift+Space".to_string(),
+            shortcut_mode: "hybrid".to_string(),
+            overlay_style: "minimal".to_string(),
+            overlay_position: "bottom".to_string(),
+            paste_method: "ctrl_v".to_string(),
+            append_trailing_space: true,
+            auto_submit: false,
+            clipboard_restore: true,
+            audio_feedback: true,
+            audio_volume: 0.45,
+            mute_while_recording: false,
+            filler_word_removal: false,
+            custom_words: Vec::new(),
+            unload_timeout_min: 15,
+            close_to_tray: true,
+            start_hidden: false,
+            autostart: false,
+            llm_enabled: false,
+            llm_url: "http://localhost:11434/v1/chat/completions".to_string(),
+            llm_api_key: String::new(),
+            llm_model: "llama3.2".to_string(),
+            llm_prompt: "Clean up punctuation, grammar, and formatting of this speech transcript without changing its meaning or language. Return only the cleaned text.".to_string(),
         }
     }
 }

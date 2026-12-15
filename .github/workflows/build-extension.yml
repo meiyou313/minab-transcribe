@@ -58,5 +58,5 @@ jobs:
         with:
           name: minab-transcribe-extension
           path: |
-            dist/minab-transcribe-0.1.1-chrome.zip
-            dist/minab-transcribe-0.1.1-firefox.xpi
+            dist/minab-transcribe-0.1.2-chrome.zip
+            dist/minab-transcribe-0.1.2-firefox.xpi

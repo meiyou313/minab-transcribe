@@ -1,4 +1,6 @@
 use crate::engine::WordDto;
+use crate::storage::{AppSettings, CustomWordRule};
+use std::time::Duration;
 
 pub fn format_text(words: &[WordDto]) -> String {
     let mut out = String::new();
@@ -149,6 +151,117 @@ pub fn format_srt(words: &[WordDto]) -> String {
     out
 }
 
+pub fn remove_filler_words(input: &str) -> String {
+    if input.trim().is_empty() {
+        return input.to_string();
+    }
+    let lines: Vec<String> = input
+        .split('\n')
+        .map(|line| {
+            let kept: Vec<&str> = line
+                .split_whitespace()
+                .filter(|tok| {
+                    let core = tok
+                        .trim_matches(|c: char| ",.?!؟،;:()[]\"'".contains(c))
+                        .to_lowercase();
+                    !matches!(
+                        core.as_str(),
+                        "um" | "uh" | "umm" | "uhh" | "erm" | "er" | "اممم" | "امم" | "آآآ"
+                            | "آآ" | "اِممم" | "چیزه"
+                    )
+                })
+                .collect();
+            kept.join(" ")
+        })
+        .collect();
+    lines.join("\n")
+}
+
+pub fn apply_custom_words(input: &str, rules: &[CustomWordRule]) -> String {
+    if input.is_empty() || rules.is_empty() {
+        return input.to_string();
+    }
+    let mut out = input.to_string();
+    for rule in rules {
+        let from = rule.from.trim();
+        if from.is_empty() {
+            continue;
+        }
+        out = out.replace(from, &rule.to);
+    }
+    out
+}
+
+pub fn post_process_text(input: &str, settings: &AppSettings) -> String {
+    let mut text = if settings.persian_normalizer {
+        normalize_persian(input)
+    } else {
+        input.to_string()
+    };
+    if settings.filler_word_removal {
+        text = remove_filler_words(&text);
+    }
+    if !settings.custom_words.is_empty() {
+        text = apply_custom_words(&text, &settings.custom_words);
+    }
+    text
+}
+
+pub fn run_llm_post_process(settings: &AppSettings, text: &str) -> Result<String, String> {
+    if !settings.llm_enabled || text.trim().is_empty() {
+        return Ok(text.to_string());
+    }
+    let url = settings.llm_url.trim();
+    if url.is_empty() {
+        return Err("LLM endpoint URL is empty".to_string());
+    }
+
+    let body = serde_json::json!({
+        "model": settings.llm_model.trim(),
+        "messages": [
+            { "role": "system", "content": settings.llm_prompt },
+            { "role": "user", "content": text }
+        ],
+        "temperature": 0.2,
+        "stream": false
+    });
+    let payload = serde_json::to_string(&body).map_err(|e| e.to_string())?;
+
+    let mut req = ureq::post(url)
+        .timeout(Duration::from_secs(20))
+        .set("Content-Type", "application/json");
+    if !settings.llm_api_key.trim().is_empty() {
+        req = req.set(
+            "Authorization",
+            &format!("Bearer {}", settings.llm_api_key.trim()),
+        );
+    }
+
+    let resp = req
+        .send_string(&payload)
+        .map_err(|e| format!("LLM request failed: {e}"))?;
+    let val: serde_json::Value = serde_json::from_reader(resp.into_reader())
+        .map_err(|e| format!("Invalid LLM response JSON: {e}"))?;
+
+    let content = val
+        .get("choices")
+        .and_then(|c| c.get(0))
+        .and_then(|c0| c0.get("message"))
+        .and_then(|m| m.get("content"))
+        .and_then(|s| s.as_str())
+        .or_else(|| {
+            val.get("message")
+                .and_then(|m| m.get("content"))
+                .and_then(|s| s.as_str())
+        })
+        .or_else(|| val.get("response").and_then(|s| s.as_str()))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "LLM returned empty content".to_string())?;
+
+    Ok(content.to_string())
+}
+
 pub fn format_vtt(words: &[WordDto]) -> String {
     let cues = build_cues(words);
     let mut out = String::from("WEBVTT\n\n");
@@ -161,4 +274,115 @@ pub fn format_vtt(words: &[WordDto]) -> String {
         ));
     }
     out
+}
+
+pub fn remove_filler_words(input: &str) -> String {
+    if input.trim().is_empty() {
+        return input.to_string();
+    }
+    let lines: Vec<String> = input
+        .split('\n')
+        .map(|line| {
+            let kept: Vec<&str> = line
+                .split_whitespace()
+                .filter(|tok| {
+                    let core = tok
+                        .trim_matches(|c: char| ",.?!؟،;:()[]\"'".contains(c))
+                        .to_lowercase();
+                    !matches!(
+                        core.as_str(),
+                        "um" | "uh" | "umm" | "uhh" | "erm" | "er" | "اممم" | "امم" | "آآآ"
+                            | "آآ" | "اِممم" | "چیزه"
+                    )
+                })
+                .collect();
+            kept.join(" ")
+        })
+        .collect();
+    lines.join("\n")
+}
+
+pub fn apply_custom_words(input: &str, rules: &[CustomWordRule]) -> String {
+    if input.is_empty() || rules.is_empty() {
+        return input.to_string();
+    }
+    let mut out = input.to_string();
+    for rule in rules {
+        let from = rule.from.trim();
+        if from.is_empty() {
+            continue;
+        }
+        out = out.replace(from, &rule.to);
+    }
+    out
+}
+
+pub fn post_process_text(input: &str, settings: &AppSettings) -> String {
+    let mut text = if settings.persian_normalizer {
+        normalize_persian(input)
+    } else {
+        input.to_string()
+    };
+    if settings.filler_word_removal {
+        text = remove_filler_words(&text);
+    }
+    if !settings.custom_words.is_empty() {
+        text = apply_custom_words(&text, &settings.custom_words);
+    }
+    text
+}
+
+pub fn run_llm_post_process(settings: &AppSettings, text: &str) -> Result<String, String> {
+    if !settings.llm_enabled || text.trim().is_empty() {
+        return Ok(text.to_string());
+    }
+    let url = settings.llm_url.trim();
+    if url.is_empty() {
+        return Err("LLM endpoint URL is empty".to_string());
+    }
+
+    let body = serde_json::json!({
+        "model": settings.llm_model.trim(),
+        "messages": [
+            { "role": "system", "content": settings.llm_prompt },
+            { "role": "user", "content": text }
+        ],
+        "temperature": 0.2,
+        "stream": false
+    });
+    let payload = serde_json::to_string(&body).map_err(|e| e.to_string())?;
+
+    let mut req = ureq::post(url)
+        .timeout(Duration::from_secs(20))
+        .set("Content-Type", "application/json");
+    if !settings.llm_api_key.trim().is_empty() {
+        req = req.set(
+            "Authorization",
+            &format!("Bearer {}", settings.llm_api_key.trim()),
+        );
+    }
+
+    let resp = req
+        .send_string(&payload)
+        .map_err(|e| format!("LLM request failed: {e}"))?;
+    let val: serde_json::Value = serde_json::from_reader(resp.into_reader())
+        .map_err(|e| format!("Invalid LLM response JSON: {e}"))?;
+
+    let content = val
+        .get("choices")
+        .and_then(|c| c.get(0))
+        .and_then(|c0| c0.get("message"))
+        .and_then(|m| m.get("content"))
+        .and_then(|s| s.as_str())
+        .or_else(|| {
+            val.get("message")
+                .and_then(|m| m.get("content"))
+                .and_then(|s| s.as_str())
+        })
+        .or_else(|| val.get("response").and_then(|s| s.as_str()))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "LLM returned empty content".to_string())?;
+
+    Ok(content.to_string())
 }

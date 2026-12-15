@@ -23,7 +23,7 @@ def download_if_possible(url: str, dst: str) -> bool:
     if os.path.isfile(dst) and os.path.getsize(dst) > 10_000:
         return True
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "MinabTranscribe-CI/0.1.1"})
+        req = urllib.request.Request(url, headers={"User-Agent": "MinabTranscribe-CI/0.1.2"})
         with urllib.request.urlopen(req, timeout=20) as resp, open(dst, "wb") as f:
             f.write(resp.read())
         print(f"Downloaded font: {dst} ({os.path.getsize(dst)} bytes)")

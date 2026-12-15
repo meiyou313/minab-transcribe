@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="dark" data-accent="teal">
+<html lang="en" dir="ltr" data-theme="dark" data-accent="teal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,20 +13,48 @@
         <div class="logo-badge">M</div>
         <div class="brand-meta">
           <h1>Minab</h1>
-          <span class="subtitle" data-i18n="subtitle">تبدیل گفتار به متن کاملاً آفلاین</span>
+          <span class="subtitle" data-i18n="subtitle">100% Offline Speech-to-Text</span>
         </div>
-        <button class="icon-btn" id="openTabBtn" title="Open full tab">⤢</button>
+        <button class="icon-btn" id="openTabBtn" title="Open full tab" data-icon="expand"></button>
       </div>
 
       <nav class="nav-list">
-        <button class="nav-item active" data-view="live"><span>🎙️</span><span class="nav-label" data-i18n="nav_live">استودیو زنده</span></button>
-        <button class="nav-item" data-view="file"><span>🎧</span><span class="nav-label" data-i18n="nav_file">فایل و دسته‌ای</span></button>
-        <button class="nav-item" data-view="history"><span>🕘</span><span class="nav-label" data-i18n="nav_history">تاریخچه</span></button>
-        <button class="nav-item" data-view="models"><span>📦</span><span class="nav-label" data-i18n="nav_models">مدل‌ها (۷۵ زبان)</span></button>
-        <button class="nav-item" data-view="theme"><span>🎨</span><span class="nav-label" data-i18n="nav_theme">ظاهر و زبان</span></button>
-        <button class="nav-item" data-view="bugs"><span>🐞</span><span class="nav-label" data-i18n="nav_bugs">گزارش خطاها</span></button>
-        <button class="nav-item" data-view="faq"><span>❓</span><span class="nav-label" data-i18n="nav_faq">سوالات متداول</span></button>
-        <button class="nav-item" data-view="about"><span>ℹ️</span><span class="nav-label" data-i18n="nav_about">درباره و آپدیت</span></button>
+        <button class="nav-item active" data-view="live">
+          <span class="nav-ico" data-icon="mic"></span>
+          <span class="nav-label" data-i18n="nav_live">Live Studio</span>
+        </button>
+        <button class="nav-item" data-view="file">
+          <span class="nav-ico" data-icon="file"></span>
+          <span class="nav-label" data-i18n="nav_file">File &amp; Batch</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <span class="nav-ico" data-icon="history"></span>
+          <span class="nav-label" data-i18n="nav_history">History</span>
+        </button>
+        <button class="nav-item" data-view="models">
+          <span class="nav-ico" data-icon="models"></span>
+          <span class="nav-label" data-i18n="nav_models">Models</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-ico" data-icon="settings"></span>
+          <span class="nav-label" data-i18n="nav_settings">Settings</span>
+        </button>
+        <button class="nav-item" data-view="theme">
+          <span class="nav-ico" data-icon="palette"></span>
+          <span class="nav-label" data-i18n="nav_appearance">Appearance</span>
+        </button>
+        <button class="nav-item" data-view="bugs">
+          <span class="nav-ico" data-icon="bug"></span>
+          <span class="nav-label" data-i18n="nav_bugs">Bug Logs</span>
+        </button>
+        <button class="nav-item" data-view="faq">
+          <span class="nav-ico" data-icon="help"></span>
+          <span class="nav-label" data-i18n="nav_faq">FAQ</span>
+        </button>
+        <button class="nav-item" data-view="about">
+          <span class="nav-ico" data-icon="info"></span>
+          <span class="nav-label" data-i18n="nav_about">About</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -39,35 +67,44 @@
 
     <main class="workspace">
       <header class="header-bar">
-        <h2 id="viewTitle" data-i18n="nav_live">استودیو زنده</h2>
+        <h2 id="viewTitle">Live Studio</h2>
         <div class="header-tools">
-          <select id="quickLangSelect" class="pill-select"></select>
-          <button class="icon-btn" id="quickThemeBtn" title="Light / Dark">🌓</button>
+          <div class="lang-popover-wrap">
+            <button class="btn ghost pill-btn" id="quickLangBtn" title="Interface Language">
+              <span id="quickLangFlag"></span>
+              <span id="quickLangCode">EN</span>
+              <span data-icon="chevronDown"></span>
+            </button>
+            <div class="lang-popover hidden" id="langPopover"></div>
+          </div>
+          <button class="icon-btn" id="quickThemeBtn" title="Light / Dark"></button>
         </div>
       </header>
 
       <!-- LIVE -->
       <section class="view active" id="view-live">
         <div class="card control-bar">
-          <select id="liveModelSelect"></select>
+          <select id="liveModelSelect" class="compact-select"></select>
           <select id="liveSourceSelect">
-            <option value="mic" data-i18n="source_mic">میکروفون</option>
-            <option value="tab" data-i18n="source_system">صدای تب مرورگر</option>
+            <option value="mic" data-i18n="source_mic">Microphone</option>
+            <option value="tab" data-i18n="source_system">Tab Audio</option>
           </select>
-          <input type="text" id="liveLangInput" value="fa" />
+          <input type="text" id="liveLangInput" class="code-input" value="fa" />
           <select id="liveQualitySelect">
-            <option value="1" data-i18n="quality_1">سریع (Beam 1)</option>
-            <option value="2" data-i18n="quality_2">متعادل (Beam 2)</option>
-            <option value="4" data-i18n="quality_4">دقیق (Beam 4)</option>
-            <option value="8" data-i18n="quality_8">فوق‌دقیق (Beam 8)</option>
+            <option value="1" data-i18n="quality_1">Fast (Beam 1)</option>
+            <option value="2" data-i18n="quality_2">Balanced (Beam 2)</option>
+            <option value="4" data-i18n="quality_4">Accurate (Beam 4)</option>
+            <option value="8" data-i18n="quality_8">Ultra (Beam 8)</option>
           </select>
-          <button class="btn primary" id="micBtn" data-i18n="btn_start_mic">شروع ضبط زنده</button>
-          <button class="btn ghost" id="clearLiveBtn" data-i18n="btn_clear">پاک کردن</button>
+          <button class="btn primary" id="micBtn">
+            <span data-icon="mic"></span>
+            <span id="micBtnLabel" data-i18n="btn_start_mic">Start Live Capture</span>
+          </button>
+          <button class="btn ghost" id="clearLiveBtn" data-i18n="btn_clear">Clear</button>
         </div>
 
         <div class="meter-row">
           <div class="level-track"><div class="level-fill" id="audioLevelFill"></div></div>
-          <label class="toggle-chip"><input type="checkbox" id="autoInsertLiveToggle" /> <span data-i18n="auto_paste">درج خودکار در صفحه</span></label>
           <span class="hint-chip">Alt+Shift+M</span>
         </div>
 
@@ -77,33 +114,33 @@
         </div>
 
         <div class="action-bar">
-          <button class="btn primary" id="insertLiveBtn" data-i18n="btn_insert">درج در صفحه فعال</button>
-          <button class="btn" id="copyLiveBtn" data-i18n="btn_copy">کپی</button>
-          <button class="btn" id="saveLiveHistoryBtn" data-i18n="btn_save_history">ذخیره</button>
-          <button class="btn" id="exportLiveTxtBtn">TXT</button>
-          <button class="btn" id="exportLiveSrtBtn">SRT</button>
-          <button class="btn" id="exportLiveVttBtn">VTT</button>
+          <button class="btn primary" id="insertLiveBtn" data-i18n="btn_insert">Insert into Active Page</button>
+          <button class="btn" id="copyLiveBtn"><span data-icon="copy"></span><span data-i18n="btn_copy">Copy</span></button>
+          <button class="btn" id="saveLiveHistoryBtn"><span data-icon="save"></span><span data-i18n="btn_save_history">Save</span></button>
+          <button class="btn ghost" id="exportLiveTxtBtn">TXT</button>
+          <button class="btn ghost" id="exportLiveSrtBtn">SRT</button>
+          <button class="btn ghost" id="exportLiveVttBtn">VTT</button>
         </div>
       </section>
 
       <!-- FILE -->
       <section class="view" id="view-file">
         <div class="card control-bar">
-          <select id="fileModelSelect"></select>
-          <input type="text" id="fileLangInput" value="fa" />
+          <select id="fileModelSelect" class="compact-select"></select>
+          <input type="text" id="fileLangInput" class="code-input" value="fa" />
           <select id="fileQualitySelect">
-            <option value="1" data-i18n="quality_1">سریع (Beam 1)</option>
-            <option value="2" data-i18n="quality_2">متعادل (Beam 2)</option>
-            <option value="4" selected data-i18n="quality_4">دقیق (Beam 4)</option>
-            <option value="8" data-i18n="quality_8">فوق‌دقیق (Beam 8)</option>
+            <option value="1" data-i18n="quality_1">Fast (Beam 1)</option>
+            <option value="2" data-i18n="quality_2">Balanced (Beam 2)</option>
+            <option value="4" selected data-i18n="quality_4">Accurate (Beam 4)</option>
+            <option value="8" data-i18n="quality_8">Ultra (Beam 8)</option>
           </select>
-          <button class="btn" id="autoLidBtn" data-i18n="auto_detect">تشخیص خودکار</button>
-          <button class="btn danger hidden" id="cancelFileBtn" data-i18n="btn_cancel">لغو</button>
+          <button class="btn" id="autoLidBtn"><span data-icon="sparkles"></span><span data-i18n="auto_detect">Auto Detect</span></button>
+          <button class="btn danger hidden" id="cancelFileBtn"><span data-icon="x"></span><span data-i18n="btn_cancel">Cancel</span></button>
         </div>
 
         <label class="dropzone" id="dropzone">
           <input type="file" id="fileInput" multiple accept="audio/*,video/*,.ogg,.opus,.mp3,.wav,.m4a,.mp4,.webm" hidden />
-          <span data-i18n="drop_hint">فایل صوتی یا ویس تلگرام (.ogg/.opus) را انتخاب یا رها کنید</span>
+          <span data-i18n="drop_hint">Drop audio, Telegram voice (.ogg/.opus), or video files here, or click to pick</span>
         </label>
 
         <div class="progress-card hidden" id="fileProgressCard">
@@ -113,18 +150,18 @@
 
         <audio id="syncAudioPlayer" class="audio-player hidden" controls></audio>
 
-        <div class="card split-editor">
+        <div class="card split-editor no-words" id="fileSplitCard">
           <textarea id="fileEditor" class="editor-area" dir="auto"></textarea>
-          <div class="word-timeline" id="wordTimeline" dir="auto"></div>
+          <div class="word-timeline hidden" id="wordTimeline" dir="auto"></div>
         </div>
 
         <div class="action-bar">
-          <button class="btn primary" id="insertFileBtn" data-i18n="btn_insert">درج در صفحه فعال</button>
-          <button class="btn" id="copyFileBtn" data-i18n="btn_copy">کپی</button>
-          <button class="btn" id="exportFileTxtBtn">TXT</button>
-          <button class="btn" id="exportFileSrtBtn">SRT</button>
-          <button class="btn" id="exportFileVttBtn">VTT</button>
-          <button class="btn" id="exportFileJsonBtn">JSON</button>
+          <button class="btn primary" id="insertFileBtn" data-i18n="btn_insert">Insert into Active Page</button>
+          <button class="btn" id="copyFileBtn"><span data-icon="copy"></span><span data-i18n="btn_copy">Copy</span></button>
+          <button class="btn ghost" id="exportFileTxtBtn">TXT</button>
+          <button class="btn ghost" id="exportFileSrtBtn">SRT</button>
+          <button class="btn ghost" id="exportFileVttBtn">VTT</button>
+          <button class="btn ghost" id="exportFileJsonBtn">JSON</button>
         </div>
       </section>
 
@@ -132,7 +169,7 @@
       <section class="view" id="view-history">
         <div class="card control-bar">
           <input type="search" id="historySearch" class="grow-input" placeholder="Search..." />
-          <button class="btn danger" id="clearHistoryBtn" data-i18n="btn_clear_history">حذف کل تاریخچه</button>
+          <button class="btn danger" id="clearHistoryBtn"><span data-icon="trash"></span><span data-i18n="btn_clear_history">Clear All History</span></button>
         </div>
         <div class="list-stack" id="historyList"></div>
       </section>
@@ -142,7 +179,8 @@
         <div class="card control-bar">
           <input type="search" id="modelSearch" class="grow-input" placeholder="Search 75 languages..." />
           <label class="btn ghost">
-            <span data-i18n="btn_import_model">وارد کردن مدل محلی</span>
+            <span data-icon="upload"></span>
+            <span data-i18n="btn_import_model">Import Local Model</span>
             <input type="file" id="importInput" accept=".tzf,.gz,.onnx,.tpar,.bin" hidden />
           </label>
         </div>
@@ -150,22 +188,85 @@
         <div class="progress-card hidden" id="dlProgressCard">
           <span id="dlProgressLabel">Downloading...</span>
           <div class="progress-track"><div class="progress-fill" id="dlProgressFill"></div></div>
-          <button class="btn danger" id="cancelDlBtn" data-i18n="btn_cancel">لغو</button>
+          <button class="btn danger" id="cancelDlBtn"><span data-icon="x"></span><span data-i18n="btn_cancel">Cancel</span></button>
         </div>
         <div class="models-grid" id="modelsGrid"></div>
       </section>
 
-      <!-- THEME & LANG -->
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="card setting-card">
+            <div class="card-head">
+              <span data-icon="settings"></span>
+              <h3 data-i18n="settings_paste">Browser Dictation &amp; Output</h3>
+            </div>
+            <label class="toggle-row"><input type="checkbox" id="autoInsertLiveToggle" /><span data-i18n="auto_paste">Auto-insert into active webpage input</span></label>
+            <label class="toggle-row"><input type="checkbox" id="trailingSpaceToggle" checked /><span data-i18n="trailing_space">Append trailing space after dictation</span></label>
+            <div class="muted">Shortcut: Alt+Shift+M (customizable in browser extensions shortcuts)</div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="card-head">
+              <span data-icon="volume"></span>
+              <h3 data-i18n="settings_audio">Audio &amp; Feedback</h3>
+            </div>
+            <label class="toggle-row"><input type="checkbox" id="audioFeedbackToggle" checked /><span data-i18n="audio_feedback">Play start &amp; stop chime</span></label>
+            <div class="field-row">
+              <label><span data-i18n="audio_volume">Chime Volume</span>: <strong id="volumeValLabel">45%</strong></label>
+              <input type="range" id="audioVolumeRange" min="0" max="100" value="45" />
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="card-head">
+              <span data-icon="file"></span>
+              <h3 data-i18n="settings_text">Text Filters &amp; Custom Words</h3>
+            </div>
+            <label class="toggle-row"><input type="checkbox" id="persianNormToggle" checked /><span data-i18n="persian_norm">Smart Persian ZWNJ &amp; Normalizer</span></label>
+            <label class="toggle-row"><input type="checkbox" id="fillerRemovalToggle" /><span data-i18n="filler_removal">Remove filler words (um, uh, اممم)</span></label>
+            <div class="field-row">
+              <label data-i18n="custom_words">Custom Word Replacements</label>
+              <div class="custom-word-form">
+                <input type="text" id="customFromInput" class="grow-input" placeholder="Spoken..." />
+                <span class="muted">→</span>
+                <input type="text" id="customToInput" class="grow-input" placeholder="Replace..." />
+                <button class="btn primary" id="addCustomWordBtn"><span data-icon="plus"></span><span data-i18n="btn_add">Add</span></button>
+              </div>
+              <div class="custom-words-list" id="customWordsList"></div>
+            </div>
+          </div>
+
+          <div class="card setting-card wide-card">
+            <div class="card-head">
+              <span data-icon="sparkles"></span>
+              <h3 data-i18n="settings_llm">Optional AI Post-Processing (Off by Default)</h3>
+            </div>
+            <label class="toggle-row"><input type="checkbox" id="llmEnabledToggle" /><span data-i18n="llm_enabled">Enable optional OpenAI / Ollama post-processing</span></label>
+            <div class="llm-grid">
+              <div class="field-row"><label data-i18n="llm_url">Endpoint URL</label><input type="text" id="llmUrlInput" class="full-input" value="http://localhost:11434/v1/chat/completions" /></div>
+              <div class="field-row"><label data-i18n="llm_model">Model Name</label><input type="text" id="llmModelInput" class="full-input" value="llama3.2" /></div>
+              <div class="field-row"><label data-i18n="llm_api_key">API Key (optional)</label><input type="password" id="llmApiKeyInput" class="full-input" placeholder="sk-..." /></div>
+            </div>
+            <div class="field-row">
+              <label data-i18n="llm_prompt">Instruction Prompt</label>
+              <textarea id="llmPromptInput" class="prompt-area" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPEARANCE & LANGUAGE -->
       <section class="view" id="view-theme">
         <div class="settings-grid">
           <div class="card setting-card">
-            <h3 data-i18n="theme_mode">حالت نمایش</h3>
+            <h3 data-i18n="theme_mode">Theme Mode</h3>
             <div class="segmented" id="themeModeGroup">
-              <button class="seg-btn" data-mode="system" data-i18n="theme_system">سیستم</button>
-              <button class="seg-btn" data-mode="dark" data-i18n="theme_dark">تیره</button>
-              <button class="seg-btn" data-mode="light" data-i18n="theme_light">روشن</button>
+              <button class="seg-btn" data-mode="system" data-i18n="theme_system">System</button>
+              <button class="seg-btn" data-mode="dark" data-i18n="theme_dark">Dark</button>
+              <button class="seg-btn" data-mode="light" data-i18n="theme_light">Light</button>
             </div>
-            <h3 data-i18n="accent_color">رنگ اصلی</h3>
+            <h3 data-i18n="accent_color">Accent Color</h3>
             <div class="swatch-row" id="accentSwatches">
               <button class="swatch" data-accent="teal" style="background:#14b8a6"></button>
               <button class="swatch" data-accent="indigo" style="background:#6366f1"></button>
@@ -173,12 +274,16 @@
               <button class="swatch" data-accent="rose" style="background:#f43f5e"></button>
               <button class="swatch" data-accent="amber" style="background:#f59e0b"></button>
             </div>
-            <h3 data-i18n="font_size">اندازه فونت</h3>
-            <input type="range" id="fontSizeRange" min="13" max="22" value="15" />
-            <label class="toggle-chip"><input type="checkbox" id="persianNormToggle" checked /> <span data-i18n="persian_norm">اصلاح هوشمند نیم‌فاصله و حروف فارسی</span></label>
+            <div class="field-row">
+              <label><span data-i18n="font_size">Font Size</span>: <strong id="fontSizeValLabel">15 px</strong></label>
+              <input type="range" id="fontSizeRange" min="13" max="22" value="15" />
+            </div>
+            <div class="font-preview-card" id="fontPreviewBox" dir="auto" data-i18n="font_preview_sample">
+              Minab Transcribe: Offline preview — متن آزمایشی فارسی ۱۲۳
+            </div>
           </div>
           <div class="card setting-card">
-            <h3 data-i18n="ui_language">زبان رابط کاربری</h3>
+            <h3 data-i18n="ui_language">Interface Language</h3>
             <div class="lang-grid" id="uiLangGrid"></div>
           </div>
         </div>
@@ -187,10 +292,10 @@
       <!-- OPEN BUGS LOG -->
       <section class="view" id="view-bugs">
         <div class="card control-bar">
-          <button class="btn primary" id="downloadLogBtn" data-i18n="btn_download_log">دانلود فایل لاگ</button>
-          <button class="btn" id="copyLogBtn" data-i18n="btn_copy">کپی</button>
-          <button class="btn danger" id="clearLogBtn" data-i18n="btn_clear_log">پاک کردن لاگ</button>
-          <a class="btn ghost push-end" href="https://github.com/meiyou313/minab-transcribe/issues/new" target="_blank">GitHub Issues ↗</a>
+          <button class="btn primary" id="downloadLogBtn"><span data-icon="download"></span><span data-i18n="btn_download_log">Download Log (.log)</span></button>
+          <button class="btn" id="copyLogBtn"><span data-icon="copy"></span><span data-i18n="btn_copy">Copy</span></button>
+          <button class="btn danger" id="clearLogBtn"><span data-icon="trash"></span><span data-i18n="btn_clear_log">Clear Log</span></button>
+          <a class="btn ghost push-end" href="https://github.com/meiyou313/minab-transcribe/issues/new" target="_blank"><span>GitHub Issues</span><span data-icon="external"></span></a>
         </div>
         <pre class="card log-box" id="bugsLogBox" dir="ltr"></pre>
       </section>
@@ -207,14 +312,14 @@
       <section class="view" id="view-about">
         <div class="card about-card">
           <div class="logo-badge large">M</div>
-          <h2>Minab Transcribe v0.1.1</h2>
-          <p class="muted" data-i18n="subtitle">تبدیل گفتار به متن کاملاً آفلاین</p>
+          <h2>Minab Transcribe v0.1.2</h2>
+          <p class="muted" data-i18n="subtitle">100% Offline Speech-to-Text</p>
           <div class="action-bar">
-            <button class="btn primary" id="checkUpdateBtn" data-i18n="btn_check_update">بررسی نسخه جدید</button>
-            <a class="btn" href="https://github.com/meiyou313/minab-transcribe" target="_blank">GitHub ↗</a>
+            <button class="btn primary" id="checkUpdateBtn" data-i18n="btn_check_update">Check for Updates</button>
+            <a class="btn" href="https://github.com/meiyou313/minab-transcribe" target="_blank"><span>GitHub</span><span data-icon="external"></span></a>
           </div>
           <div class="update-box hidden" id="updateBox"></div>
-          <p class="muted">Engine: dkaraush/tinyasr (WASM SIMD) • License: GPL-3.0-or-later</p>
+          <p class="muted">Engine: dkaraush/tinyasr (WASM SIMD) · License: GPL-3.0-or-later</p>
         </div>
       </section>
     </main>

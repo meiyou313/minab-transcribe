@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- Added customizable global dictation with Hold, Toggle, and Hybrid modes, Esc cancel, and floating live overlay pill on Windows
+- Added configurable paste modes, audio chimes, mute-while-recording, close-to-tray, autostart, CLI controls, and RAM auto-unload
+- Added filler word removal, custom word replacements, and optional Ollama or OpenAI post-processing (disabled by default)
+- Added a dedicated Settings tab, miniature vector country flags, crisp SVG icons, compact model cards, and fixed LTR layout with English default
+- Completely redesigned the Android app with modern minimalist cards, vector flags, and an animated hero recording button
+- Fixed header title glitches, font preview feedback, stale update notices, and expanded multi-language FAQ guides
+
 ## 0.1.1
 
 - Redesigned all platforms with a modern Light/Dark theme, accent colors, 24 UI languages with flags, and Vazirmatn Persian font

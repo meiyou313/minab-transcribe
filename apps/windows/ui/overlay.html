@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minab Dictation Pill</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+      user-select: none;
+      font-family: "Inter", "Vazirmatn", "Segoe UI", system-ui, sans-serif;
+    }
+    .wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(13, 18, 28, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+      max-width: 348px;
+      backdrop-filter: blur(18px);
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+      flex-shrink: 0;
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    .rec-dot.processing {
+      background: #14b8a6;
+      box-shadow: 0 0 10px rgba(20, 184, 166, 0.85);
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.76); opacity: 0.55; }
+    }
+    .bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .bar {
+      width: 3px;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2dd4bf, #6366f1);
+      transition: height 0.07s ease-out;
+    }
+    .live-text {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 215px;
+    }
+    .meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding-left: 6px;
+      border-left: 1px solid rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="pill" id="pill">
+      <span class="rec-dot" id="recDot"></span>
+      <div class="bars" id="bars"></div>
+      <span class="live-text" id="liveText" dir="auto">Listening...</span>
+      <span class="meta" id="metaBadge">ESC</span>
+    </div>
+  </div>
+  <script>
+    const barsEl = document.getElementById("bars");
+    const liveEl = document.getElementById("liveText");
+    const dotEl = document.getElementById("recDot");
+    const metaEl = document.getElementById("metaBadge");
+
+    const BAR_COUNT = 12;
+    const bars = [];
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const b = document.createElement("div");
+      b.className = "bar";
+      barsEl.appendChild(b);
+      bars.push(b);
+    }
+
+    let currentStyle = "minimal";
+    function updateState(payload) {
+      if (!payload) return;
+      currentStyle = payload.style || "minimal";
+      const processing = payload.status === "processing";
+      dotEl.classList.toggle("processing", processing);
+      if (currentStyle === "live") {
+        liveEl.style.display = "inline";
+        liveEl.textContent = (payload.text || "").trim() || (processing ? "Finishing..." : "Listening...");
+        metaEl.textContent = processing ? "AI" : (payload.lang || "ESC").toUpperCase();
+      } else {
+        liveEl.style.display = "none";
+        metaEl.textContent = processing ? "..." : `${(payload.lang || "").toUpperCase() || "MIC"} · ESC`;
+      }
+    }
+
+    function updateLevel(level) {
+      const amp = Math.max(0.08, Math.min(1, Number(level) || 0));
+      const t = performance.now() / 120;
+      for (let i = 0; i < bars.length; i++) {
+        const wave = 0.45 + 0.55 * Math.abs(Math.sin(t + i * 0.65));
+        const h = Math.round(4 + amp * wave * 17);
+        bars[i].style.height = `${h}px`;
+      }
+    }
+
+    if (window.__TAURI__?.event?.listen) {
+      window.__TAURI__.event.listen("overlay-state", (ev) => updateState(ev.payload));
+      window.__TAURI__.event.listen("audio-level", (ev) => updateLevel(ev.payload));
+    }
+  </script>
+</body>
+</html>

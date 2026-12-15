@@ -7,18 +7,32 @@ import {
   readModelPayload,
   removeModel
 } from "./lib/catalog.js";
+import { MINAB_ICONS, mountStaticIcons } from "./lib/icons.js";
+import { renderFlagSvg, renderModelFlags } from "./lib/flags.js";
 
 const api = globalThis.browser ?? globalThis.chrome;
-const EXT_VERSION = "0.1.1";
+const EXT_VERSION = "0.1.2";
 
 const state = {
   i18n: null,
+  activeView: "live",
+  lastUpdateInfo: null,
   settings: {
-    ui_lang: "fa",
+    ui_lang: "en",
     theme_mode: "dark",
     accent: "teal",
     font_size: 15,
     persian_normalizer: true,
+    filler_word_removal: false,
+    custom_words: [],
+    append_trailing_space: true,
+    audio_feedback: true,
+    audio_volume: 0.45,
+    llm_enabled: false,
+    llm_url: "http://localhost:11434/v1/chat/completions",
+    llm_model: "llama3.2",
+    llm_api_key: "",
+    llm_prompt: "Clean up punctuation and grammar without changing meaning. Return only the cleaned text.",
     default_model: "fa",
     auto_insert: false
   },
@@ -54,6 +68,31 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.add("hidden"), 3000);
 }
 
+function playChime(kind) {
+  if (!state.settings.audio_feedback) return;
+  const vol = Math.max(0.02, Math.min(1, Number(state.settings.audio_volume ?? 0.45))) * 0.25;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!playChime.ctx) playChime.ctx = new AudioCtx();
+    const ctx = playChime.ctx;
+    if (ctx.state === "suspended") ctx.resume();
+    const now = ctx.currentTime;
+    const tone = (freq, off, dur) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + off);
+      gain.gain.setValueAtTime(0.0001, now + off);
+      gain.gain.exponentialRampToValueAtTime(vol, now + off + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + off); osc.stop(now + off + dur + 0.02);
+    };
+    if (kind === "start") { tone(587.33, 0, 0.09); tone(880, 0.07, 0.12); }
+    else { tone(783.99, 0, 0.08); tone(523.25, 0.07, 0.12); }
+  } catch {}
+}
+
 function normalizePersian(input) {
   if (!state.settings.persian_normalizer || !input) return input;
   const map = { "ي": "ی", "ى": "ی", "ك": "ک", "ة": "ه", "٠": "۰", "١": "۱", "٢": "۲", "٣": "۳", "٤": "۴", "٥": "۵", "٦": "۶", "٧": "۷", "٨": "۸", "٩": "۹" };
@@ -75,6 +114,59 @@ function normalizePersian(input) {
   return out.join(" ");
 }
 
+function removeFillers(input) {
+  if (!state.settings.filler_word_removal || !input) return input;
+  const fillers = new Set(["um", "uh", "umm", "uhh", "erm", "er", "اممم", "امم", "آآآ", "آآ", "اِممم", "چیزه"]);
+  return input.split("\n").map((line) =>
+    line.split(/\s+/).filter((tok) => {
+      const clean = tok.replace(/^[,.\?!؟،;:()[\]"']+|[,.\?!؟،;:()[\]"']+$/g, "").toLowerCase();
+      return clean && !fillers.has(clean);
+    }).join(" ")
+  ).join("\n");
+}
+
+function applyCustomWords(input) {
+  let out = input;
+  for (const rule of state.settings.custom_words || []) {
+    const from = (rule.from || "").trim();
+    if (from) out = out.split(from).join(rule.to || "");
+  }
+  return out;
+}
+
+function postProcessLocal(input) {
+  return applyCustomWords(removeFillers(normalizePersian(input)));
+}
+
+async function postProcessFinal(input) {
+  const local = postProcessLocal(input);
+  if (!state.settings.llm_enabled || !local.trim() || !state.settings.llm_url?.trim()) return local;
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (state.settings.llm_api_key?.trim()) headers.Authorization = `Bearer ${state.settings.llm_api_key.trim()}`;
+    const res = await fetch(state.settings.llm_url.trim(), {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: state.settings.llm_model || "llama3.2",
+        messages: [
+          { role: "system", content: state.settings.llm_prompt || "" },
+          { role: "user", content: local }
+        ],
+        temperature: 0.2,
+        stream: false
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const j = await res.json();
+    const cleaned = (j?.choices?.[0]?.message?.content || j?.message?.content || j?.response || "").trim();
+    return cleaned || local;
+  } catch (err) {
+    logEvent("WARN", "llm", `Fallback to local text: ${err?.message || err}`);
+    return local;
+  }
+}
+
 function wordsToText(words) {
   let out = "";
   for (const w of words) {
@@ -83,7 +175,7 @@ function wordsToText(words) {
     if (!w.join && out && !out.endsWith("\n")) out += " ";
     out += w.text;
   }
-  return normalizePersian(out.trim());
+  return postProcessLocal(out.trim());
 }
 
 function fmtTime(sec, sep = ",") {
@@ -131,6 +223,11 @@ function t(key) {
   return getLangEntry(state.settings.ui_lang)?.strings?.[key] || getLangEntry("en")?.strings?.[key] || key;
 }
 
+function updateViewTitle() {
+  const key = state.activeView === "theme" ? "nav_appearance" : `nav_${state.activeView}`;
+  $("viewTitle").textContent = t(key);
+}
+
 function saveSettings() {
   return api.storage.local.set({ minab_settings: state.settings });
 }
@@ -139,7 +236,7 @@ function applyThemeAndI18n() {
   const entry = getLangEntry(state.settings.ui_lang);
   if (entry) {
     document.documentElement.lang = entry.code;
-    document.documentElement.dir = entry.dir;
+    document.documentElement.dir = "ltr";
     document.documentElement.style.setProperty("--font-ui", entry.font);
   }
   const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -149,15 +246,38 @@ function applyThemeAndI18n() {
   document.documentElement.style.setProperty("--editor-size", `${state.settings.font_size}px`);
 
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  updateViewTitle();
+
+  $("quickThemeBtn").innerHTML = theme === "dark" ? MINAB_ICONS.sun() : MINAB_ICONS.moon();
+  if (entry) {
+    $("quickLangFlag").innerHTML = renderFlagSvg(entry.country_code || "US", "sm");
+    $("quickLangCode").textContent = entry.code.toUpperCase();
+  }
+
   document.querySelectorAll("#themeModeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.settings.theme_mode));
   document.querySelectorAll("#accentSwatches .swatch").forEach((s) => s.classList.toggle("active", s.dataset.accent === state.settings.accent));
   $("fontSizeRange").value = state.settings.font_size;
-  $("persianNormToggle").checked = state.settings.persian_normalizer;
-  $("autoInsertLiveToggle").checked = state.settings.auto_insert;
+  $("fontSizeValLabel").textContent = `${state.settings.font_size} px`;
 
+  $("autoInsertLiveToggle").checked = !!state.settings.auto_insert;
+  $("trailingSpaceToggle").checked = !!state.settings.append_trailing_space;
+  $("audioFeedbackToggle").checked = !!state.settings.audio_feedback;
+  const volPct = Math.round((state.settings.audio_volume ?? 0.45) * 100);
+  $("audioVolumeRange").value = volPct;
+  $("volumeValLabel").textContent = `${volPct}%`;
+  $("persianNormToggle").checked = !!state.settings.persian_normalizer;
+  $("fillerRemovalToggle").checked = !!state.settings.filler_word_removal;
+  $("llmEnabledToggle").checked = !!state.settings.llm_enabled;
+  $("llmUrlInput").value = state.settings.llm_url || "";
+  $("llmModelInput").value = state.settings.llm_model || "";
+  $("llmApiKeyInput").value = state.settings.llm_api_key || "";
+  $("llmPromptInput").value = state.settings.llm_prompt || "";
+
+  renderCustomWords();
   renderLangGrid();
   renderFaq();
   renderCatalog();
+  renderUpdateBox();
   updateStatusChip();
 }
 
@@ -167,24 +287,49 @@ function updateStatusChip() {
   $("statusText").textContent = state.isRecording ? t("status_rec") : state.loadedModelId ? `${t("status_ready")}: ${state.loadedModelId}` : "WASM Ready";
 }
 
+function renderCustomWords() {
+  const list = $("customWordsList");
+  list.innerHTML = "";
+  (state.settings.custom_words || []).forEach((rule, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "word-rule-chip";
+    chip.innerHTML = `<span dir="auto">${rule.from}</span><span class="muted">→</span><strong dir="auto">${rule.to}</strong>`;
+    const del = document.createElement("button");
+    del.className = "word-rule-del";
+    del.innerHTML = MINAB_ICONS.x();
+    del.onclick = async () => {
+      state.settings.custom_words.splice(idx, 1);
+      await saveSettings();
+      renderCustomWords();
+    };
+    chip.appendChild(del);
+    list.appendChild(chip);
+  });
+}
+
 function renderLangGrid() {
   const langs = state.i18n?.languages || [];
-  const quick = $("quickLangSelect");
-  if (!quick.options.length) {
-    for (const l of langs) {
-      const opt = document.createElement("option");
-      opt.value = l.code; opt.textContent = `${l.flag} ${l.name}`;
-      quick.appendChild(opt);
-    }
-  }
-  quick.value = state.settings.ui_lang;
+  const pop = $("langPopover");
   const grid = $("uiLangGrid");
-  grid.innerHTML = "";
+  pop.innerHTML = ""; grid.innerHTML = "";
+  const selectLang = async (code) => {
+    state.settings.ui_lang = code;
+    pop.classList.add("hidden");
+    await saveSettings();
+    applyThemeAndI18n();
+  };
   for (const l of langs) {
+    const flagHtml = renderFlagSvg(l.country_code || "US", "sm");
+    const p = document.createElement("button");
+    p.className = `lang-pop-item ${l.code === state.settings.ui_lang ? "active" : ""}`;
+    p.innerHTML = `${flagHtml}<span>${l.name}</span>`;
+    p.onclick = () => selectLang(l.code);
+    pop.appendChild(p);
+
     const b = document.createElement("button");
     b.className = `lang-pill ${l.code === state.settings.ui_lang ? "active" : ""}`;
-    b.textContent = `${l.flag} ${l.name}`;
-    b.onclick = async () => { state.settings.ui_lang = l.code; await saveSettings(); applyThemeAndI18n(); };
+    b.innerHTML = `${flagHtml}<span>${l.name}</span>`;
+    b.onclick = () => selectLang(l.code);
     grid.appendChild(b);
   }
 }
@@ -200,20 +345,34 @@ function renderFaq() {
     if (!items.length) continue;
     const card = document.createElement("div");
     card.className = "card faq-cat";
-    card.innerHTML = `<h3>${cat.category}</h3>`;
+    const h = document.createElement("h3"); h.textContent = cat.category;
+    card.appendChild(h);
     for (const it of items) {
       const d = document.createElement("details");
       d.className = "faq-item"; d.open = !!q;
-      d.innerHTML = `<summary>${it.q}</summary><p>${it.a}</p>`;
+      const s = document.createElement("summary"); s.textContent = it.q;
+      const p = document.createElement("p"); p.textContent = it.a;
+      d.append(s, p);
       card.appendChild(d);
     }
     root.appendChild(card);
   }
 }
 
+function renderUpdateBox() {
+  const box = $("updateBox");
+  const info = state.lastUpdateInfo;
+  if (!info) return;
+  box.classList.remove("hidden");
+  if (info.error) box.textContent = info.error;
+  else if (info.hasUpdate) box.innerHTML = `${t("update_available")} <strong>v${info.latest}</strong> — <a href="${info.url}" target="_blank">Download</a>`;
+  else box.innerHTML = `${MINAB_ICONS.check()} <span>${t("update_latest")} (v${EXT_VERSION})</span>`;
+}
+
 async function insertIntoActivePage(text) {
   if (!text) return;
-  const res = await api.runtime.sendMessage({ type: "INSERT_TEXT_ACTIVE_TAB", text });
+  const finalTxt = state.settings.append_trailing_space && !/\s$/.test(text) ? `${text} ` : text;
+  const res = await api.runtime.sendMessage({ type: "INSERT_TEXT_ACTIVE_TAB", text: finalTxt });
   if (res?.ok) toast("Inserted into webpage");
   else toast(res?.error || "Click inside a webpage input first");
 }
@@ -235,14 +394,14 @@ function renderHistory() {
     const card = document.createElement("div");
     card.className = "card setting-card";
     card.innerHTML = `
-      <div class="action-bar"><strong>${item.title}</strong><span class="hint-chip">${item.model_id} • ${new Date(item.created_at).toLocaleString()}</span></div>
+      <div class="action-bar"><strong>${item.title}</strong><span class="hint-chip">${item.model_id} · ${new Date(item.created_at).toLocaleString()}</span></div>
       <p dir="auto">${item.text}</p>
       <div class="action-bar"></div>
     `;
     const bar = card.querySelector(".action-bar:last-child");
-    const cBtn = document.createElement("button"); cBtn.className = "btn"; cBtn.textContent = t("btn_copy");
-    cBtn.onclick = () => navigator.clipboard.writeText(item.text);
-    const dBtn = document.createElement("button"); dBtn.className = "btn danger"; dBtn.textContent = t("btn_delete");
+    const cBtn = document.createElement("button"); cBtn.className = "btn sm"; cBtn.innerHTML = `${MINAB_ICONS.copy()}<span>${t("btn_copy")}</span>`;
+    cBtn.onclick = () => { navigator.clipboard.writeText(item.text); toast("Copied"); };
+    const dBtn = document.createElement("button"); dBtn.className = "btn sm danger"; dBtn.innerHTML = `${MINAB_ICONS.trash()}<span>${t("btn_delete")}</span>`;
     dBtn.onclick = async () => {
       state.history = state.history.filter((x) => x.id !== item.id);
       await api.storage.local.set({ minab_history: state.history });
@@ -275,9 +434,12 @@ async function initWorker() {
         handleLiveEvents(m.ev || []);
         if (m.type === "session_finished") {
           $("livePartial").textContent = "";
-          if (state.settings.auto_insert) {
-            const phrase = wordsToText(state.sessionCommittedWords);
-            if (phrase) await insertIntoActivePage(phrase + " ");
+          playChime("stop");
+          const raw = wordsToText(state.sessionCommittedWords);
+          const cleaned = raw ? await postProcessFinal(raw) : "";
+          if (cleaned) $("liveEditor").value = [state.sessionStartText, cleaned].filter(Boolean).join("\n");
+          if (state.settings.auto_insert && cleaned) {
+            await insertIntoActivePage(cleaned);
           }
         }
       } else if (m.type === "lid_result") {
@@ -288,7 +450,7 @@ async function initWorker() {
         $("fileProgressText").textContent = `${pct}%`;
       } else if (m.type === "file_done") {
         state.fileWords = m.words || [];
-        const txt = wordsToText(state.fileWords);
+        const txt = await postProcessFinal(wordsToText(state.fileWords));
         $("fileEditor").value = txt;
         $("fileProgressFill").style.width = "100%";
         $("fileProgressText").textContent = `100% (${m.elapsedSec.toFixed(1)}s)`;
@@ -329,9 +491,17 @@ function handleLiveEvents(events) {
 
 function renderWordTimeline(words) {
   const tl = $("wordTimeline");
+  const split = $("fileSplitCard");
   tl.innerHTML = "";
-  for (const w of words) {
-    if (!w.text || w.text === "\n" || w.text === "\n\n") continue;
+  const valid = (words || []).filter((w) => w.text && w.text !== "\n" && w.text !== "\n\n");
+  if (!valid.length) {
+    tl.classList.add("hidden");
+    split.classList.add("no-words");
+    return;
+  }
+  tl.classList.remove("hidden");
+  split.classList.remove("no-words");
+  for (const w of valid) {
     const chip = document.createElement("button");
     chip.className = "word-chip"; chip.textContent = w.text;
     chip.onclick = () => { const p = $("syncAudioPlayer"); p.currentTime = w.start; p.play(); };
@@ -340,7 +510,7 @@ function renderWordTimeline(words) {
 }
 
 async function ensureModelLoaded(modelId) {
-  if (!modelId) throw new Error("Download a model in the Models tab first");
+  if (!modelId) throw new Error(t("model_load_hint"));
   if (state.loadedModelId === modelId) return;
   const payload = await readModelPayload(modelId);
   await new Promise((resolve, reject) => {
@@ -365,12 +535,12 @@ function renderCatalog() {
     sel.innerHTML = "";
     if (!installed.length) {
       const opt = document.createElement("option"); opt.value = "";
-      opt.textContent = isFa ? "ابتدا مدل دانلود کنید" : "Download model first";
+      opt.textContent = t("model_load_hint");
       sel.appendChild(opt);
     } else {
       for (const m of installed) {
         const opt = document.createElement("option"); opt.value = m.id;
-        opt.textContent = `${m.flags || ""} ${m.id} — ${isFa ? m.name_fa : m.name_en}`;
+        opt.textContent = `${m.id} — ${isFa ? m.name_fa : m.name_en}`;
         sel.appendChild(opt);
       }
       if (prev && installed.some((m) => m.id === prev)) sel.value = prev;
@@ -379,16 +549,16 @@ function renderCatalog() {
 
   const strip = $("supportStrip");
   strip.innerHTML = `
-    <span class="hint-chip">Silero VAD: ${state.catalog.vadInstalled ? "✅" : "⬜"}</span>
-    <span class="hint-chip">TinyPar: ${state.catalog.paraInstalled ? "✅" : "⬜"}</span>
-    <span class="hint-chip">TinyLID: ${state.catalog.lidInstalled ? "✅" : "⬜"}</span>
+    <span class="hint-chip ${state.catalog.vadInstalled ? "ok" : ""}">${state.catalog.vadInstalled ? MINAB_ICONS.check() : ""} Silero VAD</span>
+    <span class="hint-chip ${state.catalog.paraInstalled ? "ok" : ""}">${state.catalog.paraInstalled ? MINAB_ICONS.check() : ""} TinyPar</span>
+    <span class="hint-chip ${state.catalog.lidInstalled ? "ok" : ""}">${state.catalog.lidInstalled ? MINAB_ICONS.check() : ""} TinyLID</span>
   `;
   if (!state.catalog.lidInstalled) {
-    const b = document.createElement("button"); b.className = "btn"; b.textContent = `${t("btn_download")} TinyLID (3.7 MB)`;
+    const b = document.createElement("button"); b.className = "btn sm"; b.innerHTML = `${MINAB_ICONS.download()}<span>${t("btn_download")} TinyLID (3.7 MB)</span>`;
     b.onclick = () => startDownload("tinylid");
     strip.appendChild(b);
   } else {
-    const d = document.createElement("button"); d.className = "btn danger"; d.textContent = `${t("btn_delete")} TinyLID`;
+    const d = document.createElement("button"); d.className = "btn sm danger"; d.innerHTML = `${MINAB_ICONS.trash()}<span>${t("btn_delete")} TinyLID</span>`;
     d.onclick = async () => { await removeModel("tinylid"); await refreshCatalog(); };
     strip.appendChild(d);
   }
@@ -399,19 +569,27 @@ function renderCatalog() {
   for (const m of state.catalog.models) {
     const hay = `${m.id} ${m.name_fa} ${m.name_en} ${m.languages.join(" ")}`.toLowerCase();
     if (q && !hay.includes(q)) continue;
+    const isActive = state.loadedModelId === m.id;
     const card = document.createElement("div");
-    card.className = "model-card";
-    card.innerHTML = `<div><div class="model-title">${m.flags || ""} ${isFa ? m.name_fa : m.name_en}</div><div class="muted">${m.id} • ${m.size_mb} MB • [${m.languages.join(", ")}]</div></div><div class="action-bar"></div>`;
-    const bar = card.querySelector(".action-bar");
+    card.className = `model-card ${isActive ? "active-model" : ""}`;
+    card.innerHTML = `
+      <div>
+        <div class="model-head">${renderModelFlags(m.country_codes)}<span class="size-badge">${m.size_mb} MB</span></div>
+        <div class="model-title" style="margin-top:5px">${isFa ? m.name_fa : m.name_en}</div>
+        <div class="model-langs">${m.id} · ${m.languages.join(", ")}</div>
+      </div>
+      <div class="model-actions"></div>
+    `;
+    const bar = card.querySelector(".model-actions");
     if (m.installed) {
-      const lb = document.createElement("button"); lb.className = "btn primary";
-      lb.textContent = state.loadedModelId === m.id ? t("btn_active") : t("btn_load");
+      const lb = document.createElement("button"); lb.className = `btn sm ${isActive ? "ghost" : "primary"}`;
+      lb.innerHTML = `${isActive ? MINAB_ICONS.check() : MINAB_ICONS.play()}<span>${isActive ? t("btn_active") : t("btn_load")}</span>`;
       lb.onclick = () => ensureModelLoaded(m.id).catch((e) => toast(e.message));
-      const db = document.createElement("button"); db.className = "btn danger"; db.textContent = t("btn_delete");
+      const db = document.createElement("button"); db.className = "btn sm danger"; db.innerHTML = MINAB_ICONS.trash();
       db.onclick = async () => { await removeModel(m.id); if (state.loadedModelId === m.id) state.loadedModelId = null; await refreshCatalog(); };
       bar.append(lb, db);
     } else {
-      const dl = document.createElement("button"); dl.className = "btn primary"; dl.textContent = t("btn_download");
+      const dl = document.createElement("button"); dl.className = "btn sm primary"; dl.innerHTML = `${MINAB_ICONS.download()}<span>${t("btn_download")}</span>`;
       dl.onclick = () => startDownload(m.id);
       bar.appendChild(dl);
     }
@@ -476,7 +654,8 @@ async function toggleMic() {
         beam: Number($("liveQualitySelect").value || 1)
       });
       state.micStream = stream; state.audioCtx = ctx; state.isRecording = true;
-      $("micBtn").textContent = t("btn_stop_mic");
+      playChime("start");
+      $("micBtnLabel").textContent = t("btn_stop_mic");
       $("micBtn").classList.add("danger"); $("micBtn").classList.remove("primary");
       updateStatusChip();
     } catch (err) {
@@ -490,7 +669,7 @@ async function toggleMic() {
     $("audioLevelFill").style.width = "0%";
     state.worker.postMessage({ type: "finish_session" });
     state.allLiveWords.push(...state.sessionCommittedWords);
-    $("micBtn").textContent = t("btn_start_mic");
+    $("micBtnLabel").textContent = t("btn_start_mic");
     $("micBtn").classList.remove("danger"); $("micBtn").classList.add("primary");
     updateStatusChip();
   }
@@ -541,27 +720,61 @@ async function transcribeBatchFiles(fileList) {
 
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.onclick = () => {
+    state.activeView = btn.dataset.view;
     document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     btn.classList.add("active");
-    $(`view-${btn.dataset.view}`).classList.add("active");
-    $("viewTitle").textContent = t(`nav_${btn.dataset.view}`);
-    if (btn.dataset.view === "bugs") $("bugsLogBox").textContent = state.logs.join("\n");
+    $(`view-${state.activeView}`).classList.add("active");
+    updateViewTitle();
+    if (state.activeView === "bugs") $("bugsLogBox").textContent = state.logs.join("\n");
   };
 });
 
 $("openTabBtn").onclick = () => api.tabs.create({ url: api.runtime.getURL("src/app.html") });
-$("quickLangSelect").onchange = async (e) => { state.settings.ui_lang = e.target.value; await saveSettings(); applyThemeAndI18n(); };
+$("quickLangBtn").onclick = (e) => { e.stopPropagation(); $("langPopover").classList.toggle("hidden"); };
+document.addEventListener("click", (e) => {
+  if (!$("langPopover").contains(e.target) && e.target !== $("quickLangBtn")) $("langPopover").classList.add("hidden");
+});
 $("quickThemeBtn").onclick = async () => { state.settings.theme_mode = state.settings.theme_mode === "dark" ? "light" : "dark"; await saveSettings(); applyThemeAndI18n(); };
 document.querySelectorAll("#themeModeGroup .seg-btn").forEach((b) => { b.onclick = async () => { state.settings.theme_mode = b.dataset.mode; await saveSettings(); applyThemeAndI18n(); }; });
 document.querySelectorAll("#accentSwatches .swatch").forEach((s) => { s.onclick = async () => { state.settings.accent = s.dataset.accent; await saveSettings(); applyThemeAndI18n(); }; });
 $("fontSizeRange").oninput = async (e) => { state.settings.font_size = Number(e.target.value); applyThemeAndI18n(); await saveSettings(); };
-$("persianNormToggle").onchange = async (e) => { state.settings.persian_normalizer = e.target.checked; await saveSettings(); };
+
 $("autoInsertLiveToggle").onchange = async (e) => { state.settings.auto_insert = e.target.checked; await saveSettings(); };
+$("trailingSpaceToggle").onchange = async (e) => { state.settings.append_trailing_space = e.target.checked; await saveSettings(); };
+$("audioFeedbackToggle").onchange = async (e) => { state.settings.audio_feedback = e.target.checked; await saveSettings(); };
+$("audioVolumeRange").oninput = async (e) => { state.settings.audio_volume = Number(e.target.value) / 100; $("volumeValLabel").textContent = `${e.target.value}%`; await saveSettings(); };
+$("persianNormToggle").onchange = async (e) => { state.settings.persian_normalizer = e.target.checked; await saveSettings(); };
+$("fillerRemovalToggle").onchange = async (e) => { state.settings.filler_word_removal = e.target.checked; await saveSettings(); };
+
+$("addCustomWordBtn").onclick = async () => {
+  const from = ($("customFromInput").value || "").trim();
+  const to = ($("customToInput").value || "").trim();
+  if (!from) return;
+  state.settings.custom_words = state.settings.custom_words || [];
+  state.settings.custom_words.push({ from, to });
+  $("customFromInput").value = ""; $("customToInput").value = "";
+  await saveSettings();
+  renderCustomWords();
+};
+
+const saveLlm = async () => {
+  state.settings.llm_enabled = $("llmEnabledToggle").checked;
+  state.settings.llm_url = $("llmUrlInput").value.trim();
+  state.settings.llm_model = $("llmModelInput").value.trim();
+  state.settings.llm_api_key = $("llmApiKeyInput").value;
+  state.settings.llm_prompt = $("llmPromptInput").value;
+  await saveSettings();
+};
+$("llmEnabledToggle").onchange = saveLlm;
+$("llmUrlInput").onchange = saveLlm;
+$("llmModelInput").onchange = saveLlm;
+$("llmApiKeyInput").onchange = saveLlm;
+$("llmPromptInput").onchange = saveLlm;
 
 $("micBtn").onclick = toggleMic;
 $("clearLiveBtn").onclick = () => { state.sessionStartText = ""; state.sessionCommittedWords = []; state.allLiveWords = []; $("liveEditor").value = ""; $("livePartial").textContent = ""; };
-$("copyLiveBtn").onclick = () => navigator.clipboard.writeText($("liveEditor").value);
+$("copyLiveBtn").onclick = () => { navigator.clipboard.writeText($("liveEditor").value); toast("Copied"); };
 $("insertLiveBtn").onclick = () => insertIntoActivePage($("liveEditor").value);
 $("saveLiveHistoryBtn").onclick = () => addHistoryEntry({ source: "live", title: "Live Dictation", model_id: state.loadedModelId || "", text: $("liveEditor").value });
 $("exportLiveTxtBtn").onclick = () => downloadTxt("minab-live.txt", $("liveEditor").value);
@@ -591,7 +804,7 @@ $("autoLidBtn").onclick = async () => {
   }
 };
 
-$("copyFileBtn").onclick = () => navigator.clipboard.writeText($("fileEditor").value);
+$("copyFileBtn").onclick = () => { navigator.clipboard.writeText($("fileEditor").value); toast("Copied"); };
 $("insertFileBtn").onclick = () => insertIntoActivePage($("fileEditor").value);
 $("exportFileTxtBtn").onclick = () => downloadTxt("minab-file.txt", $("fileEditor").value);
 $("exportFileSrtBtn").onclick = () => downloadTxt("minab-file.srt", wordsToCaptions(state.fileWords, false));
@@ -611,7 +824,7 @@ $("importInput").onchange = async (e) => {
 };
 
 $("downloadLogBtn").onclick = () => downloadTxt("minab-extension.log", state.logs.join("\n"));
-$("copyLogBtn").onclick = () => navigator.clipboard.writeText(state.logs.join("\n"));
+$("copyLogBtn").onclick = () => { navigator.clipboard.writeText(state.logs.join("\n")); toast("Copied"); };
 $("clearLogBtn").onclick = async () => { state.logs = []; await api.storage.local.set({ minab_logs: [] }); $("bugsLogBox").textContent = ""; };
 
 $("checkUpdateBtn").onclick = async () => {
@@ -621,11 +834,11 @@ $("checkUpdateBtn").onclick = async () => {
     const r = await fetch("https://api.github.com/repos/meiyou313/minab-transcribe/releases/latest");
     const j = await r.json();
     const latest = (j.tag_name || "").replace(/^v/, "");
-    box.innerHTML = latest && latest !== EXT_VERSION
-      ? `${t("update_available")} <strong>v${latest}</strong> — <a href="${j.html_url}" target="_blank">Download ↗</a>`
-      : `✅ ${t("update_latest")} (v${EXT_VERSION})`;
+    state.lastUpdateInfo = { latest, hasUpdate: !!(latest && latest !== EXT_VERSION), url: j.html_url };
+    renderUpdateBox();
   } catch (err) {
-    box.textContent = String(err);
+    state.lastUpdateInfo = { error: String(err) };
+    renderUpdateBox();
   }
 };
 
@@ -638,12 +851,14 @@ api.runtime.onMessage.addListener((msg) => {
 });
 
 async function boot() {
+  mountStaticIcons();
   const [i18nRes, stored] = await Promise.all([
     fetch(api.runtime.getURL("src/data/i18n-catalog.json")).then((r) => r.json()),
     api.storage.local.get(["minab_settings", "minab_history", "minab_logs"])
   ]);
   state.i18n = i18nRes;
   if (stored.minab_settings) state.settings = { ...state.settings, ...stored.minab_settings };
+  if (!state.settings.ui_lang) state.settings.ui_lang = "en";
   if (stored.minab_history) state.history = stored.minab_history;
   if (stored.minab_logs) state.logs = stored.minab_logs;
 

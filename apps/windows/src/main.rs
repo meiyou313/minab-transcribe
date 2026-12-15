@@ -4,20 +4,26 @@ mod audio_mic;
 mod hotkey_paste;
 
 use audio_mic::{AudioDeviceDto, MicCapture};
+use hotkey_paste::{HotkeyConfig, SystemAudioMuter};
 use minab_core::catalog::StoreStatus;
 use minab_core::{
     AppSettings, BugLogger, HistoryItem, HistoryStore, LidGuess, LiveEventDto, MinabEngine,
     ModelStore, SettingsStore, TinyLidEngine, TranscribeResult, UpdateInfo, check_for_updates,
-    engine_version, normalize_persian, resolve_app_data_root,
+    engine_version, post_process_text, resolve_app_data_root, run_llm_post_process,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::io::{BufRead, BufReader, Write};
+use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
 use tauri::ipc::{InvokeBody, Request};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -29,13 +35,27 @@ struct LoadedModel {
 struct AppState {
     data_dir: PathBuf,
     store: Mutex<ModelStore>,
-    loaded: Mutex<Option<LoadedModel>>,
-    lid: Mutex<Option<Arc<TinyLidEngine>>>,
-    mic: Mutex<Option<MicCapture>>,
+    loaded: Arc<Mutex<Option<LoadedModel>>>,
+    lid: Arc<Mutex<Option<Arc<TinyLidEngine>>>>,
+    mic: Arc<Mutex<Option<MicCapture>>>,
+    muter: Mutex<Option<SystemAudioMuter>>,
     logger: Arc<BugLogger>,
     download_cancel: Arc<AtomicBool>,
     transcribe_cancel: Arc<AtomicBool>,
-    hotkey_enabled: Arc<AtomicBool>,
+    dictation_active: Arc<AtomicBool>,
+    close_to_tray: Arc<AtomicBool>,
+    quitting: Arc<AtomicBool>,
+    no_tray: bool,
+    unload_timeout_min: Arc<AtomicU32>,
+    last_activity: Arc<Mutex<Instant>>,
+}
+
+impl AppState {
+    fn touch_activity(&self) {
+        if let Ok(mut g) = self.last_activity.lock() {
+            *g = Instant::now();
+        }
+    }
 }
 
 #[derive(Clone, Serialize)]
@@ -60,6 +80,15 @@ struct LoadResult {
 #[derive(Clone, Serialize)]
 struct StopLiveResult {
     events: Vec<LiveEventDto>,
+    lang: String,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct OverlayPayload {
+    style: String,
+    position: String,
+    status: String,
+    text: String,
     lang: String,
 }
 
@@ -128,12 +157,31 @@ fn cancel_download(state: State<'_, AppState>) {
 
 #[tauri::command]
 fn delete_model(state: State<'_, AppState>, model_id: String) -> Result<StoreStatus, String> {
+    if let Ok(mut loaded) = state.loaded.lock()
+        && loaded.as_ref().is_some_and(|l| l.id == model_id)
+    {
+        *loaded = None;
+    }
     let store = state.store.lock().map_err(|e| e.to_string())?;
     store.delete_model(&model_id)?;
     state
         .logger
         .log("INFO", "models", &format!("Deleted model '{model_id}'"));
     Ok(store.status())
+}
+
+#[tauri::command]
+fn unload_model(state: State<'_, AppState>) -> Result<(), String> {
+    {
+        let mut loaded = state.loaded.lock().map_err(|e| e.to_string())?;
+        *loaded = None;
+    }
+    {
+        let mut lid = state.lid.lock().map_err(|e| e.to_string())?;
+        *lid = None;
+    }
+    state.logger.log("INFO", "engine", "Unloaded model from RAM");
+    Ok(())
 }
 
 #[tauri::command]
@@ -163,6 +211,7 @@ fn import_local_model(
 
 #[tauri::command]
 async fn load_model(state: State<'_, AppState>, model_id: String) -> Result<LoadResult, String> {
+    state.touch_activity();
     let (asr_path, vad_path, para_path) = {
         let store = state.store.lock().map_err(|e| e.to_string())?;
         let model = store
@@ -206,6 +255,7 @@ async fn load_model(state: State<'_, AppState>, model_id: String) -> Result<Load
         id: model_id.clone(),
         engine: Arc::new(engine),
     });
+    state.touch_activity();
     logger.log("INFO", "engine", &format!("Loaded model '{model_id}'"));
 
     Ok(LoadResult {
@@ -220,6 +270,7 @@ async fn identify_language(
     state: State<'_, AppState>,
     request: Request<'_>,
 ) -> Result<Vec<LidGuess>, String> {
+    state.touch_activity();
     let raw_bytes = match request.body() {
         InvokeBody::Raw(bytes) => bytes.clone(),
         InvokeBody::Json(_) => return Err("Expected raw PCM payload".into()),
@@ -283,6 +334,7 @@ fn start_live(
     source_mode: Option<String>,
     device_name: Option<String>,
 ) -> Result<(), String> {
+    state.touch_activity();
     {
         let mut mic_guard = state.mic.lock().map_err(|e| e.to_string())?;
         if let Some(prev) = mic_guard.take() {
@@ -298,12 +350,35 @@ fn start_live(
             .ok_or_else(|| "Load a speech model first.".to_string())?
     };
 
+    let settings = SettingsStore::open_in(&state.data_dir)
+        .map(|s| s.load())
+        .unwrap_or_default();
     let mode = source_mode.unwrap_or_else(|| "mic".to_string());
+
+    if settings.mute_while_recording && mode == "mic" {
+        if let Ok(mut muter_guard) = state.muter.lock() {
+            if muter_guard.is_none() {
+                *muter_guard = Some(SystemAudioMuter::engage());
+            }
+        }
+    }
+
     let session = engine.start_live(langs, beam.unwrap_or(1), false);
-    let mic = MicCapture::start(app, session, &mode, device_name.as_deref())?;
+    let mic = match MicCapture::start(app, session, &mode, device_name.as_deref()) {
+        Ok(m) => m,
+        Err(e) => {
+            if let Ok(mut muter_guard) = state.muter.lock()
+                && let Some(mut m) = muter_guard.take()
+            {
+                m.restore();
+            }
+            return Err(e);
+        }
+    };
 
     let mut mic_guard = state.mic.lock().map_err(|e| e.to_string())?;
     *mic_guard = Some(mic);
+    state.touch_activity();
     state
         .logger
         .log("INFO", "live", &format!("Started capture mode='{mode}'"));
@@ -312,6 +387,15 @@ fn start_live(
 
 #[tauri::command]
 async fn stop_live(state: State<'_, AppState>) -> Result<StopLiveResult, String> {
+    state.touch_activity();
+    state.dictation_active.store(false, Ordering::SeqCst);
+
+    if let Ok(mut muter_guard) = state.muter.lock()
+        && let Some(mut m) = muter_guard.take()
+    {
+        m.restore();
+    }
+
     let mic = {
         let mut mic_guard = state.mic.lock().map_err(|e| e.to_string())?;
         mic_guard.take()
@@ -321,6 +405,7 @@ async fn stop_live(state: State<'_, AppState>) -> Result<StopLiveResult, String>
         let (events, lang) = tauri::async_runtime::spawn_blocking(move || capture.stop())
             .await
             .map_err(|e| e.to_string())?;
+        state.touch_activity();
         Ok(StopLiveResult { events, lang })
     } else {
         Ok(StopLiveResult {
@@ -331,8 +416,53 @@ async fn stop_live(state: State<'_, AppState>) -> Result<StopLiveResult, String>
 }
 
 #[tauri::command]
-fn paste_at_cursor(text: String) -> Result<(), String> {
-    hotkey_paste::paste_text_at_cursor(&text)
+fn set_dictation_active(state: State<'_, AppState>, active: bool) {
+    state.dictation_active.store(active, Ordering::SeqCst);
+    hotkey_paste::set_dictation_active_flag(active);
+}
+
+#[tauri::command]
+fn paste_at_cursor(state: State<'_, AppState>, text: String) -> Result<(), String> {
+    let settings = SettingsStore::open_in(&state.data_dir)
+        .map(|s| s.load())
+        .unwrap_or_default();
+    hotkey_paste::paste_text_configured(
+        &text,
+        &settings.paste_method,
+        settings.append_trailing_space,
+        settings.auto_submit,
+        settings.clipboard_restore,
+    )
+}
+
+#[tauri::command]
+fn show_overlay(app: AppHandle, payload: OverlayPayload) {
+    if payload.style == "none" {
+        hide_overlay(app);
+        return;
+    }
+    let _ = app.emit_to("overlay", "overlay-state", &payload);
+    if let Some(overlay) = app.get_webview_window("overlay") {
+        let _ = overlay.set_ignore_cursor_events(true);
+        if let Ok(hwnd) = overlay.hwnd() {
+            let sf = overlay.scale_factor().unwrap_or(1.0);
+            let pw = (360.0 * sf).round() as i32;
+            let ph = (58.0 * sf).round() as i32;
+            hotkey_paste::position_and_show_overlay(hwnd.0, &payload.position, pw, ph);
+        }
+    }
+}
+
+#[tauri::command]
+fn update_overlay(app: AppHandle, payload: OverlayPayload) {
+    let _ = app.emit_to("overlay", "overlay-state", &payload);
+}
+
+#[tauri::command]
+fn hide_overlay(app: AppHandle) {
+    if let Some(overlay) = app.get_webview_window("overlay") {
+        let _ = overlay.hide();
+    }
 }
 
 #[tauri::command]
@@ -341,6 +471,7 @@ async fn transcribe_pcm(
     state: State<'_, AppState>,
     request: Request<'_>,
 ) -> Result<TranscribeResult, String> {
+    state.touch_activity();
     state.transcribe_cancel.store(false, Ordering::Relaxed);
     let cancel = Arc::clone(&state.transcribe_cancel);
 
@@ -396,6 +527,7 @@ async fn transcribe_pcm(
     .await
     .map_err(|e| e.to_string())?;
 
+    state.touch_activity();
     logger.log(
         "INFO",
         "file",
@@ -413,8 +545,31 @@ fn cancel_transcribe(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
-fn normalize_persian_text(text: String) -> String {
-    normalize_persian(&text)
+async fn post_process_transcript(
+    state: State<'_, AppState>,
+    text: String,
+    allow_llm: Option<bool>,
+) -> Result<String, String> {
+    let settings = SettingsStore::open_in(&state.data_dir)?.load();
+    let base = post_process_text(&text, &settings);
+    let use_llm = allow_llm.unwrap_or(true) && settings.llm_enabled && !base.trim().is_empty();
+    if !use_llm {
+        return Ok(base);
+    }
+
+    let logger = Arc::clone(&state.logger);
+    let fallback = base.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || run_llm_post_process(&settings, &base))
+        .await
+        .map_err(|e| e.to_string())?;
+
+    match res {
+        Ok(cleaned) => Ok(cleaned),
+        Err(err) => {
+            logger.log("WARN", "llm", &format!("LLM fallback to local text: {err}"));
+            Ok(fallback)
+        }
+    }
 }
 
 #[tauri::command]
@@ -444,9 +599,25 @@ fn get_settings(state: State<'_, AppState>) -> Result<AppSettings, String> {
 
 #[tauri::command]
 fn save_settings(state: State<'_, AppState>, settings: AppSettings) -> Result<(), String> {
+    let cfg = HotkeyConfig::from_settings(
+        settings.global_hotkey_enabled,
+        &settings.shortcut,
+        &settings.shortcut_mode,
+    );
+    hotkey_paste::update_hotkey_config(cfg);
     state
-        .hotkey_enabled
-        .store(settings.global_hotkey_enabled, Ordering::Relaxed);
+        .close_to_tray
+        .store(settings.close_to_tray, Ordering::Relaxed);
+    state
+        .unload_timeout_min
+        .store(settings.unload_timeout_min, Ordering::Relaxed);
+
+    if let Err(e) = hotkey_paste::set_windows_autostart(settings.autostart) {
+        state
+            .logger
+            .log("WARN", "autostart", &format!("Registry update failed: {e}"));
+    }
+
     SettingsStore::open_in(&state.data_dir)?.save(&settings)
 }
 
@@ -472,40 +643,159 @@ async fn check_updates() -> Result<UpdateInfo, String> {
         .map_err(|e| e.to_string())?
 }
 
+fn try_send_ipc(data_dir: &PathBuf, cmd: &str) -> bool {
+    let port_file = data_dir.join("ipc.port");
+    let Ok(port_str) = fs::read_to_string(&port_file) else {
+        return false;
+    };
+    let Ok(port) = port_str.trim().parse::<u16>() else {
+        return false;
+    };
+    let addr = format!("127.0.0.1:{port}");
+    if let Ok(mut stream) = TcpStream::connect(addr) {
+        let _ = writeln!(stream, "{cmd}");
+        let _ = stream.flush();
+        return true;
+    }
+    false
+}
+
+fn start_ipc_server(app: AppHandle, data_dir: PathBuf) {
+    let port_file = data_dir.join("ipc.port");
+    let Ok(listener) = TcpListener::bind("127.0.0.1:0") else {
+        return;
+    };
+    if let Ok(addr) = listener.local_addr() {
+        let _ = fs::write(&port_file, addr.port().to_string());
+    }
+    thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let mut reader = BufReader::new(stream);
+            let mut line = String::new();
+            if reader.read_line(&mut line).is_ok() {
+                match line.trim() {
+                    "TOGGLE" => {
+                        let _ = app.emit("dictation-toggle", ());
+                    }
+                    "CANCEL" => {
+                        let _ = app.emit("dictation-cancel", ());
+                    }
+                    "SHOW" => {
+                        if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.set_focus();
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    });
+}
+
 fn main() {
-    let store = ModelStore::open_default().expect("Failed to initialize Minab model store");
+    let args: Vec<String> = std::env::args().collect();
+    let flag_start_hidden = args.iter().any(|a| a == "--start-hidden");
+    let flag_no_tray = args.iter().any(|a| a == "--no-tray");
+    let flag_toggle = args.iter().any(|a| a == "--toggle-transcription");
+    let flag_cancel = args.iter().any(|a| a == "--cancel");
+
     let data_dir = resolve_app_data_root().expect("Failed to initialize Minab data directory");
+
+    if flag_toggle {
+        if try_send_ipc(&data_dir, "TOGGLE") {
+            return;
+        }
+    }
+    if flag_cancel {
+        let _ = try_send_ipc(&data_dir, "CANCEL");
+        return;
+    }
+    if try_send_ipc(&data_dir, "SHOW") {
+        return;
+    }
+
+    let store = ModelStore::open_default().expect("Failed to initialize Minab model store");
     let logger = Arc::new(BugLogger::open_in(&data_dir).expect("Failed to initialize logger"));
     let settings = SettingsStore::open_in(&data_dir)
         .map(|s| s.load())
         .unwrap_or_default();
-    let hotkey_enabled = Arc::new(AtomicBool::new(settings.global_hotkey_enabled));
+
+    let initial_hotkey = HotkeyConfig::from_settings(
+        settings.global_hotkey_enabled,
+        &settings.shortcut,
+        &settings.shortcut_mode,
+    );
+    let dictation_active = Arc::new(AtomicBool::new(false));
+    let close_to_tray = Arc::new(AtomicBool::new(settings.close_to_tray));
+    let quitting = Arc::new(AtomicBool::new(false));
+    let unload_timeout_min = Arc::new(AtomicU32::new(settings.unload_timeout_min));
+    let last_activity = Arc::new(Mutex::new(Instant::now()));
+
+    let loaded_arc: Arc<Mutex<Option<LoadedModel>>> = Arc::new(Mutex::new(None));
+    let lid_arc: Arc<Mutex<Option<Arc<TinyLidEngine>>>> = Arc::new(Mutex::new(None));
+    let mic_arc: Arc<Mutex<Option<MicCapture>>> = Arc::new(Mutex::new(None));
 
     let state = AppState {
-        data_dir,
+        data_dir: data_dir.clone(),
         store: Mutex::new(store),
-        loaded: Mutex::new(None),
-        lid: Mutex::new(None),
-        mic: Mutex::new(None),
-        logger,
+        loaded: Arc::clone(&loaded_arc),
+        lid: Arc::clone(&lid_arc),
+        mic: Arc::clone(&mic_arc),
+        muter: Mutex::new(None),
+        logger: Arc::clone(&logger),
         download_cancel: Arc::new(AtomicBool::new(false)),
         transcribe_cancel: Arc::new(AtomicBool::new(false)),
-        hotkey_enabled: Arc::clone(&hotkey_enabled),
+        dictation_active: Arc::clone(&dictation_active),
+        close_to_tray: Arc::clone(&close_to_tray),
+        quitting: Arc::clone(&quitting),
+        no_tray: flag_no_tray,
+        unload_timeout_min: Arc::clone(&unload_timeout_min),
+        last_activity: Arc::clone(&last_activity),
     };
+
+    let hide_on_boot = (flag_start_hidden || settings.start_hidden) && !flag_no_tray;
 
     tauri::Builder::default()
         .manage(state)
         .setup(move |app| {
-            let show_item = MenuItem::with_id(app, "show", "Show Minab Transcribe", true, None::<&str>)?;
-            let hotkey_item = MenuItem::with_id(app, "dictate", "Toggle Dictation (Ctrl+Shift+Space)", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show_item, &hotkey_item, &quit_item])?;
+            start_ipc_server(app.handle().clone(), data_dir.clone());
 
-            if let Some(icon) = app.default_window_icon().cloned() {
+            let _overlay = WebviewWindowBuilder::new(
+                app,
+                "overlay",
+                WebviewUrl::App("overlay.html".into()),
+            )
+            .title("Minab Overlay")
+            .inner_size(360.0, 58.0)
+            .decorations(false)
+            .transparent(true)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .resizable(false)
+            .visible(false)
+            .focused(false)
+            .shadow(false)
+            .build()?;
+
+            if hide_on_boot && let Some(main_win) = app.get_webview_window("main") {
+                let _ = main_win.hide();
+            }
+
+            if !flag_no_tray && let Some(icon) = app.default_window_icon().cloned() {
+                let show_item =
+                    MenuItem::with_id(app, "show", "Show Minab Transcribe", true, None::<&str>)?;
+                let hotkey_item =
+                    MenuItem::with_id(app, "dictate", "Toggle Dictation", true, None::<&str>)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+                let menu = Menu::with_items(app, &[&show_item, &hotkey_item, &quit_item])?;
+
+                let data_for_quit = data_dir.clone();
+                let quitting_for_tray = Arc::clone(&quitting);
                 let _tray = TrayIconBuilder::new()
                     .icon(icon)
                     .menu(&menu)
-                    .on_menu_event(|app, event| match event.id.as_ref() {
+                    .on_menu_event(move |app, event| match event.id.as_ref() {
                         "show" => {
                             if let Some(w) = app.get_webview_window("main") {
                                 let _ = w.show();
@@ -513,9 +803,11 @@ fn main() {
                             }
                         }
                         "dictate" => {
-                            let _ = app.emit("global-hotkey-triggered", ());
+                            let _ = app.emit("dictation-toggle", ());
                         }
                         "quit" => {
+                            quitting_for_tray.store(true, Ordering::Relaxed);
+                            let _ = fs::remove_file(data_for_quit.join("ipc.port"));
                             app.exit(0);
                         }
                         _ => {}
@@ -535,24 +827,91 @@ fn main() {
                     .build(app)?;
             }
 
-            hotkey_paste::start_global_hotkey_listener(app.handle().clone(), hotkey_enabled);
+            // Background RAM unload watchdog
+            let watch_app = app.handle().clone();
+            let watch_loaded = Arc::clone(&loaded_arc);
+            let watch_lid = Arc::clone(&lid_arc);
+            let watch_mic = Arc::clone(&mic_arc);
+            let watch_timeout = Arc::clone(&unload_timeout_min);
+            let watch_last = Arc::clone(&last_activity);
+            let watch_log = Arc::clone(&logger);
+            thread::spawn(move || loop {
+                thread::sleep(Duration::from_secs(25));
+                let mins = watch_timeout.load(Ordering::Relaxed);
+                if mins == 0 {
+                    continue;
+                }
+                let is_rec = watch_mic.lock().map(|g| g.is_some()).unwrap_or(false);
+                if is_rec {
+                    continue;
+                }
+                let has_loaded = watch_loaded.lock().map(|g| g.is_some()).unwrap_or(false);
+                if !has_loaded {
+                    continue;
+                }
+                let elapsed = watch_last
+                    .lock()
+                    .map(|g| g.elapsed())
+                    .unwrap_or(Duration::ZERO);
+                if elapsed >= Duration::from_secs((mins as u64) * 60) {
+                    if let Ok(mut g) = watch_loaded.lock() {
+                        *g = None;
+                    }
+                    if let Ok(mut g) = watch_lid.lock() {
+                        *g = None;
+                    }
+                    watch_log.log(
+                        "INFO",
+                        "watchdog",
+                        &format!("Auto-unloaded model from RAM after {mins} min idle"),
+                    );
+                    let _ = watch_app.emit("model-unloaded", ());
+                }
+            });
+
+            hotkey_paste::start_global_hotkey_listener(
+                app.handle().clone(),
+                initial_hotkey,
+                dictation_active,
+            );
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if window.label() == "main"
+                && let WindowEvent::CloseRequested { api, .. } = event
+            {
+                let state = window.state::<AppState>();
+                if !state.quitting.load(Ordering::Relaxed)
+                    && state.close_to_tray.load(Ordering::Relaxed)
+                    && !state.no_tray
+                {
+                    api.prevent_close();
+                    let _ = window.hide();
+                } else {
+                    let _ = fs::remove_file(state.data_dir.join("ipc.port"));
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![
             get_models_status,
             download_model,
             cancel_download,
             delete_model,
+            unload_model,
             import_local_model,
             load_model,
             identify_language,
             list_audio_devices,
             start_live,
             stop_live,
+            set_dictation_active,
             paste_at_cursor,
+            show_overlay,
+            update_overlay,
+            hide_overlay,
             transcribe_pcm,
             cancel_transcribe,
-            normalize_persian_text,
+            post_process_transcript,
             get_history,
             add_history,
             delete_history_item,

@@ -1,10 +1,13 @@
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
+const ICONS = window.MINAB_ICONS;
 
 const state = {
   i18n: null,
+  activeView: "live",
+  lastUpdateInfo: null,
   settings: {
-    ui_lang: "fa",
+    ui_lang: "en",
     theme_mode: "dark",
     accent: "teal",
     font_size: 15,
@@ -13,11 +16,34 @@ const state = {
     default_quality: 4,
     global_hotkey_enabled: true,
     auto_paste: true,
+    shortcut: "Ctrl+Shift+Space",
+    shortcut_mode: "hybrid",
+    overlay_style: "minimal",
+    overlay_position: "bottom",
+    paste_method: "ctrl_v",
+    append_trailing_space: true,
+    auto_submit: false,
+    clipboard_restore: true,
+    audio_feedback: true,
+    audio_volume: 0.45,
+    mute_while_recording: false,
+    filler_word_removal: false,
+    custom_words: [],
+    unload_timeout_min: 15,
+    close_to_tray: true,
+    start_hidden: false,
+    autostart: false,
+    llm_enabled: false,
+    llm_url: "http://localhost:11434/v1/chat/completions",
+    llm_api_key: "",
+    llm_model: "llama3.2",
+    llm_prompt: "Clean up punctuation, grammar, and formatting of this speech transcript without changing its meaning or language. Return only the cleaned text.",
   },
   modelsStatus: null,
   loadedModelId: null,
   isRecording: false,
   globalTriggeredRecording: false,
+  isRecordingShortcut: false,
   sessionStartText: "",
   sessionCommittedWords: [],
   allLiveWords: [],
@@ -34,6 +60,42 @@ function toast(msg) {
   el.classList.remove("hidden");
   clearTimeout(toast._t);
   toast._t = setTimeout(() => el.classList.add("hidden"), 3000);
+}
+
+// Synthetic audio chime (zero bundled audio files)
+function playChime(kind) {
+  if (!state.settings.audio_feedback) return;
+  const vol = Math.max(0.02, Math.min(1, Number(state.settings.audio_volume ?? 0.45))) * 0.25;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!playChime.ctx) playChime.ctx = new AudioCtx();
+    const ctx = playChime.ctx;
+    if (ctx.state === "suspended") ctx.resume();
+    const now = ctx.currentTime;
+    const tone = (freq, startOffset, dur) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.02);
+    };
+    if (kind === "start") {
+      tone(587.33, 0, 0.09);
+      tone(880, 0.07, 0.12);
+    } else if (kind === "cancel") {
+      tone(340, 0, 0.11);
+      tone(240, 0.09, 0.14);
+    } else {
+      tone(783.99, 0, 0.08);
+      tone(523.25, 0.07, 0.12);
+    }
+  } catch {}
 }
 
 function wordsToText(words) {
@@ -96,11 +158,17 @@ function t(key) {
   return cur?.strings?.[key] || en?.strings?.[key] || key;
 }
 
+function updateViewTitle() {
+  const key = state.activeView === "theme" ? "nav_appearance" : `nav_${state.activeView}`;
+  $("viewTitle").textContent = t(key);
+}
+
 function applyThemeAndI18n() {
   const entry = getLangEntry(state.settings.ui_lang);
   if (entry) {
     document.documentElement.lang = entry.code;
-    document.documentElement.dir = entry.dir;
+    // Always keep layout fixed LTR regardless of language; only transcript editors use dir="auto"
+    document.documentElement.dir = "ltr";
     document.documentElement.style.setProperty("--font-ui", entry.font);
   }
   const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -112,7 +180,16 @@ function applyThemeAndI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
+  updateViewTitle();
 
+  // Header quick theme icon + language button flag
+  $("quickThemeBtn").innerHTML = resolved === "dark" ? ICONS.sun() : ICONS.moon();
+  if (entry) {
+    $("quickLangFlag").innerHTML = window.renderFlagSvg(entry.country_code || "US", "sm");
+    $("quickLangCode").textContent = entry.code.toUpperCase();
+  }
+
+  // Appearance controls
   document.querySelectorAll("#themeModeGroup .seg-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.mode === state.settings.theme_mode);
   });
@@ -120,14 +197,48 @@ function applyThemeAndI18n() {
     s.classList.toggle("active", s.dataset.accent === state.settings.accent);
   });
   $("fontSizeRange").value = state.settings.font_size;
-  $("persianNormToggle").checked = state.settings.persian_normalizer;
-  $("hotkeyToggle").checked = state.settings.global_hotkey_enabled;
-  $("autoPasteToggle").checked = state.settings.auto_paste;
-  $("quickLangSelect").value = state.settings.ui_lang;
+  $("fontSizeValLabel").textContent = `${state.settings.font_size} px`;
 
+  // Settings controls
+  $("hotkeyToggle").checked = !!state.settings.global_hotkey_enabled;
+  $("shortcutRecorderBtn").textContent = state.settings.shortcut || "Ctrl+Shift+Space";
+  $("liveShortcutBadge").textContent = `${state.settings.shortcut || "Ctrl+Shift+Space"} · ${state.settings.shortcut_mode}`;
+  document.querySelectorAll("#shortcutModeGroup .seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mode === state.settings.shortcut_mode);
+  });
+  document.querySelectorAll("#overlayStyleGroup .seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.style === state.settings.overlay_style);
+  });
+  document.querySelectorAll("#overlayPosGroup .seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.pos === state.settings.overlay_position);
+  });
+  $("autoPasteToggle").checked = !!state.settings.auto_paste;
+  $("pasteMethodSelect").value = state.settings.paste_method || "ctrl_v";
+  $("trailingSpaceToggle").checked = !!state.settings.append_trailing_space;
+  $("autoSubmitToggle").checked = !!state.settings.auto_submit;
+  $("clipboardRestoreToggle").checked = !!state.settings.clipboard_restore;
+  $("audioFeedbackToggle").checked = !!state.settings.audio_feedback;
+  const volPct = Math.round((state.settings.audio_volume ?? 0.45) * 100);
+  $("audioVolumeRange").value = volPct;
+  $("volumeValLabel").textContent = `${volPct}%`;
+  $("muteWhileRecToggle").checked = !!state.settings.mute_while_recording;
+  $("persianNormToggle").checked = !!state.settings.persian_normalizer;
+  $("fillerRemovalToggle").checked = !!state.settings.filler_word_removal;
+  $("unloadTimeoutSelect").value = String(state.settings.unload_timeout_min ?? 15);
+  $("closeToTrayToggle").checked = !!state.settings.close_to_tray;
+  $("startHiddenToggle").checked = !!state.settings.start_hidden;
+  $("autostartToggle").checked = !!state.settings.autostart;
+  $("llmEnabledToggle").checked = !!state.settings.llm_enabled;
+  $("llmUrlInput").value = state.settings.llm_url || "";
+  $("llmModelInput").value = state.settings.llm_model || "";
+  $("llmApiKeyInput").value = state.settings.llm_api_key || "";
+  $("llmPromptInput").value = state.settings.llm_prompt || "";
+
+  renderCustomWords();
   renderLangGrid();
   renderFaq();
   renderModels();
+  renderUpdateBox();
   updateStatusChip();
 }
 
@@ -145,31 +256,55 @@ function updateStatusChip() {
       : t("status_offline");
 }
 
+function renderCustomWords() {
+  const list = $("customWordsList");
+  list.innerHTML = "";
+  const rules = state.settings.custom_words || [];
+  rules.forEach((rule, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "word-rule-chip";
+    chip.innerHTML = `<span dir="auto">${rule.from}</span> <span class="muted">→</span> <strong dir="auto">${rule.to}</strong>`;
+    const del = document.createElement("button");
+    del.className = "word-rule-del";
+    del.innerHTML = ICONS.x();
+    del.onclick = async () => {
+      state.settings.custom_words.splice(idx, 1);
+      await saveSettings();
+      renderCustomWords();
+    };
+    chip.appendChild(del);
+    list.appendChild(chip);
+  });
+}
+
 function renderLangGrid() {
   const langs = state.i18n?.languages || [];
-  const quick = $("quickLangSelect");
-  if (!quick.options.length) {
-    for (const l of langs) {
-      const opt = document.createElement("option");
-      opt.value = l.code;
-      opt.textContent = `${l.flag} ${l.name}`;
-      quick.appendChild(opt);
-    }
-  }
-  quick.value = state.settings.ui_lang;
-
+  const pop = $("langPopover");
   const grid = $("uiLangGrid");
+  pop.innerHTML = "";
   grid.innerHTML = "";
+
+  const selectLang = async (code) => {
+    state.settings.ui_lang = code;
+    pop.classList.add("hidden");
+    await saveSettings();
+    applyThemeAndI18n();
+  };
+
   for (const l of langs) {
-    const btn = document.createElement("button");
-    btn.className = `lang-pill ${l.code === state.settings.ui_lang ? "active" : ""}`;
-    btn.textContent = `${l.flag} ${l.name}`;
-    btn.onclick = async () => {
-      state.settings.ui_lang = l.code;
-      await saveSettings();
-      applyThemeAndI18n();
-    };
-    grid.appendChild(btn);
+    const flagHtml = window.renderFlagSvg(l.country_code || "US", "sm");
+
+    const pBtn = document.createElement("button");
+    pBtn.className = `lang-pop-item ${l.code === state.settings.ui_lang ? "active" : ""}`;
+    pBtn.innerHTML = `${flagHtml}<span>${l.name}</span>`;
+    pBtn.onclick = () => selectLang(l.code);
+    pop.appendChild(pBtn);
+
+    const gBtn = document.createElement("button");
+    gBtn.className = `lang-pill ${l.code === state.settings.ui_lang ? "active" : ""}`;
+    gBtn.innerHTML = `${flagHtml}<span>${l.name}</span>`;
+    gBtn.onclick = () => selectLang(l.code);
+    grid.appendChild(gBtn);
   }
 }
 
@@ -184,15 +319,35 @@ function renderFaq() {
     if (!items.length) continue;
     const card = document.createElement("div");
     card.className = "card faq-cat";
-    card.innerHTML = `<h3>${cat.category}</h3>`;
+    const h = document.createElement("h3");
+    h.textContent = cat.category;
+    card.appendChild(h);
     for (const it of items) {
       const det = document.createElement("details");
       det.className = "faq-item";
       det.open = !!q;
-      det.innerHTML = `<summary>${it.q}</summary><p>${it.a}</p>`;
+      const sum = document.createElement("summary");
+      sum.textContent = it.q;
+      const p = document.createElement("p");
+      p.textContent = it.a;
+      det.append(sum, p);
       card.appendChild(det);
     }
     root.appendChild(card);
+  }
+}
+
+function renderUpdateBox() {
+  const box = $("updateBox");
+  const info = state.lastUpdateInfo;
+  if (!info) return;
+  box.classList.remove("hidden");
+  if (info.error) {
+    box.textContent = info.error;
+  } else if (info.has_update) {
+    box.innerHTML = `${t("update_available")} <strong>v${info.latest_version}</strong> — <a href="${info.release_url}" target="_blank">Download</a>`;
+  } else {
+    box.innerHTML = `${ICONS.check()} <span>${t("update_latest")} (v${info.current_version})</span>`;
   }
 }
 
@@ -227,36 +382,41 @@ function renderModels() {
     if (!installed.length) {
       const opt = document.createElement("option");
       opt.value = "";
-      opt.textContent = isFa ? "مدلی دانلود نشده" : "No model downloaded";
+      opt.textContent = t("model_load_hint");
       sel.appendChild(opt);
     } else {
       for (const m of installed) {
         const opt = document.createElement("option");
         opt.value = m.id;
-        opt.textContent = `${m.flags || ""} ${m.id} — ${isFa ? m.name_fa : m.name_en}`;
+        opt.textContent = `${m.id} — ${isFa ? m.name_fa : m.name_en}`;
         sel.appendChild(opt);
       }
       if (prev && installed.some((m) => m.id === prev)) sel.value = prev;
     }
   }
 
-  // Support strip
   const strip = $("supportStrip");
   strip.innerHTML = `
-    <span class="hint-chip">Silero VAD: ${state.modelsStatus.vad_installed ? "✅" : "⬜"}</span>
-    <span class="hint-chip">TinyPar: ${state.modelsStatus.para_installed ? "✅" : "⬜"}</span>
-    <span class="hint-chip">TinyLID (78 Langs): ${state.modelsStatus.lid_installed ? "✅" : "⬜"}</span>
+    <span class="hint-chip ${state.modelsStatus.vad_installed ? "ok" : ""}">
+      ${state.modelsStatus.vad_installed ? ICONS.check() : ""} Silero VAD
+    </span>
+    <span class="hint-chip ${state.modelsStatus.para_installed ? "ok" : ""}">
+      ${state.modelsStatus.para_installed ? ICONS.check() : ""} TinyPar
+    </span>
+    <span class="hint-chip ${state.modelsStatus.lid_installed ? "ok" : ""}">
+      ${state.modelsStatus.lid_installed ? ICONS.check() : ""} TinyLID (78 Langs)
+    </span>
   `;
   if (!state.modelsStatus.lid_installed) {
     const b = document.createElement("button");
-    b.className = "btn";
-    b.textContent = `${t("btn_download")} TinyLID (3.7 MB)`;
+    b.className = "btn sm";
+    b.innerHTML = `${ICONS.download()}<span>${t("btn_download")} TinyLID (3.7 MB)</span>`;
     b.onclick = () => startModelDownload("tinylid");
     strip.appendChild(b);
   } else {
     const d = document.createElement("button");
-    d.className = "btn danger";
-    d.textContent = `${t("btn_delete")} TinyLID`;
+    d.className = "btn sm danger";
+    d.innerHTML = `${ICONS.trash()}<span>${t("btn_delete")} TinyLID</span>`;
     d.onclick = async () => { state.modelsStatus = await invoke("delete_model", { modelId: "tinylid" }); renderModels(); };
     strip.appendChild(d);
   }
@@ -267,25 +427,32 @@ function renderModels() {
   for (const m of state.modelsStatus.models) {
     const hay = `${m.id} ${m.name_fa} ${m.name_en} ${m.languages.join(" ")}`.toLowerCase();
     if (q && !hay.includes(q)) continue;
+    const isActive = state.loadedModelId === m.id;
     const card = document.createElement("div");
-    card.className = "model-card";
+    card.className = `model-card ${isActive ? "active-model" : ""}`;
+    const flagsHtml = window.renderModelFlags(m.country_codes);
     card.innerHTML = `
       <div>
-        <div class="model-title">${m.flags || ""} ${isFa ? m.name_fa : m.name_en}</div>
-        <div class="muted">${m.id} • ${m.size_mb} MB • [${m.languages.join(", ")}]</div>
+        <div class="model-head">
+          ${flagsHtml}
+          <span class="size-badge">${m.size_mb} MB</span>
+        </div>
+        <div class="model-title" style="margin-top:6px">${isFa ? m.name_fa : m.name_en}</div>
+        <div class="model-langs">${m.id} · ${m.languages.join(", ")}</div>
       </div>
-      <div class="action-bar"></div>
+      <div class="model-actions"></div>
     `;
-    const bar = card.querySelector(".action-bar");
+    const bar = card.querySelector(".model-actions");
     if (m.installed) {
       const loadBtn = document.createElement("button");
-      loadBtn.className = "btn primary";
-      loadBtn.textContent = state.loadedModelId === m.id ? t("btn_active") : t("btn_load");
+      loadBtn.className = `btn sm ${isActive ? "ghost" : "primary"}`;
+      loadBtn.innerHTML = `${isActive ? ICONS.check() : ICONS.play()}<span>${isActive ? t("btn_active") : t("btn_load")}</span>`;
       loadBtn.onclick = () => loadSelectedModel(m.id);
 
       const delBtn = document.createElement("button");
-      delBtn.className = "btn danger";
-      delBtn.textContent = t("btn_delete");
+      delBtn.className = "btn sm danger";
+      delBtn.title = t("btn_delete");
+      delBtn.innerHTML = ICONS.trash();
       delBtn.onclick = async () => {
         state.modelsStatus = await invoke("delete_model", { modelId: m.id });
         if (state.loadedModelId === m.id) state.loadedModelId = null;
@@ -295,8 +462,8 @@ function renderModels() {
       bar.append(loadBtn, delBtn);
     } else {
       const dlBtn = document.createElement("button");
-      dlBtn.className = "btn primary";
-      dlBtn.textContent = t("btn_download");
+      dlBtn.className = "btn sm primary";
+      dlBtn.innerHTML = `${ICONS.download()}<span>${t("btn_download")}</span>`;
       dlBtn.onclick = () => startModelDownload(m.id);
       bar.appendChild(dlBtn);
     }
@@ -322,6 +489,8 @@ async function loadSelectedModel(modelId) {
   if (!modelId) throw new Error("Select or download a model first");
   const res = await invoke("load_model", { modelId });
   state.loadedModelId = res.model_id;
+  state.settings.default_model = res.model_id;
+  saveSettings().catch(() => {});
   $("liveModelSelect").value = res.model_id;
   $("fileModelSelect").value = res.model_id;
   if (res.languages.length) {
@@ -334,9 +503,9 @@ async function loadSelectedModel(modelId) {
   return res;
 }
 
-async function maybeNormalize(text) {
-  if (!state.settings.persian_normalizer || !text) return text;
-  return await invoke("normalize_persian_text", { text });
+async function postProcess(text, allowLlm = true) {
+  if (!text) return "";
+  return await invoke("post_process_transcript", { text, allowLlm });
 }
 
 async function handleLiveEvents(events) {
@@ -346,56 +515,129 @@ async function handleLiveEvents(events) {
     else if (ev.type === "replace") state.sessionCommittedWords = ev.words.slice();
     else if (ev.type === "partial") { hasPartial = true; open = ev.open || []; tail = ev.tail || []; }
   }
-  const sessionText = await maybeNormalize(wordsToText(state.sessionCommittedWords));
+  // Keep fast local post-process during streaming (LLM runs once cleanly on stop)
+  const rawSession = wordsToText(state.sessionCommittedWords);
+  const sessionText = rawSession ? await postProcess(rawSession, false) : "";
   const combined = [state.sessionStartText, sessionText].filter(Boolean).join("\n");
   $("liveEditor").value = combined;
-  if (hasPartial) $("livePartial").textContent = wordsToText([...open, ...tail]);
+  const partialStr = hasPartial ? wordsToText([...open, ...tail]) : "";
+  if (hasPartial) $("livePartial").textContent = partialStr;
+
+  if (state.isRecording && state.settings.overlay_style === "live") {
+    invoke("update_overlay", {
+      payload: {
+        style: "live",
+        position: state.settings.overlay_position || "bottom",
+        status: "recording",
+        text: partialStr || sessionText.slice(-70),
+        lang: $("liveLangInput").value || "",
+      },
+    }).catch(() => {});
+  }
+}
+
+async function startDictation(fromHotkey = false) {
+  if (state.isRecording) return;
+  try {
+    let modelId = $("liveModelSelect").value || state.settings.default_model;
+    if (!modelId && state.modelsStatus?.models) {
+      modelId = state.modelsStatus.models.find((m) => m.installed)?.id || "";
+    }
+    if (!modelId) throw new Error(t("model_load_hint"));
+    if (state.loadedModelId !== modelId) await loadSelectedModel(modelId);
+
+    state.sessionStartText = ($("liveEditor").value || "").trim();
+    state.sessionCommittedWords = [];
+    state.globalTriggeredRecording = fromHotkey;
+
+    const langs = $("liveLangInput").value.split(",").map((s) => s.trim()).filter(Boolean);
+    await invoke("start_live", {
+      langs,
+      beam: Number($("liveQualitySelect").value || 1),
+      sourceMode: $("liveSourceSelect").value,
+      deviceName: $("liveDeviceSelect").value || null,
+    });
+    await invoke("set_dictation_active", { active: true });
+
+    state.isRecording = true;
+    playChime("start");
+    $("micBtnLabel").textContent = t("btn_stop_mic");
+    $("micBtn").classList.add("danger");
+    $("micBtn").classList.remove("primary");
+    updateStatusChip();
+
+    if (fromHotkey && state.settings.overlay_style !== "none") {
+      invoke("show_overlay", {
+        payload: {
+          style: state.settings.overlay_style || "minimal",
+          position: state.settings.overlay_position || "bottom",
+          status: "recording",
+          text: "",
+          lang: langs[0] || $("liveLangInput").value || "",
+        },
+      }).catch(() => {});
+    }
+  } catch (err) {
+    await invoke("set_dictation_active", { active: false });
+    toast(String(err));
+  }
+}
+
+async function stopDictation(cancelled = false) {
+  if (!state.isRecording) return;
+  const wasHotkey = state.globalTriggeredRecording;
+  try {
+    const res = await invoke("stop_live");
+    await invoke("set_dictation_active", { active: false });
+
+    if (cancelled) {
+      playChime("cancel");
+      $("livePartial").textContent = "";
+      $("liveEditor").value = state.sessionStartText;
+      toast("Dictation cancelled");
+      return;
+    }
+
+    await handleLiveEvents(res.events || []);
+    const rawPhrase = wordsToText(state.sessionCommittedWords);
+    const cleaned = rawPhrase ? await postProcess(rawPhrase, true) : "";
+    if (cleaned) {
+      $("liveEditor").value = [state.sessionStartText, cleaned].filter(Boolean).join("\n");
+    }
+    state.allLiveWords.push(...state.sessionCommittedWords);
+    $("livePartial").textContent = "";
+    playChime("stop");
+
+    if (wasHotkey && state.settings.auto_paste && cleaned) {
+      if (state.settings.overlay_style !== "none") {
+        invoke("update_overlay", {
+          payload: {
+            style: state.settings.overlay_style,
+            position: state.settings.overlay_position || "bottom",
+            status: "processing",
+            text: cleaned,
+            lang: res.lang || "",
+          },
+        }).catch(() => {});
+      }
+      await invoke("paste_at_cursor", { text: cleaned });
+    }
+  } catch (err) {
+    toast(String(err));
+  } finally {
+    state.isRecording = false;
+    state.globalTriggeredRecording = false;
+    $("micBtnLabel").textContent = t("btn_start_mic");
+    $("micBtn").classList.remove("danger");
+    $("micBtn").classList.add("primary");
+    updateStatusChip();
+    invoke("hide_overlay").catch(() => {});
+  }
 }
 
 async function toggleMic(fromHotkey = false) {
-  if (!state.isRecording) {
-    try {
-      const modelId = $("liveModelSelect").value;
-      if (state.loadedModelId !== modelId) await loadSelectedModel(modelId);
-      state.sessionStartText = ($("liveEditor").value || "").trim();
-      state.sessionCommittedWords = [];
-      state.globalTriggeredRecording = fromHotkey;
-      const langs = $("liveLangInput").value.split(",").map((s) => s.trim()).filter(Boolean);
-      await invoke("start_live", {
-        langs,
-        beam: Number($("liveQualitySelect").value || 1),
-        sourceMode: $("liveSourceSelect").value,
-        deviceName: $("liveDeviceSelect").value || null,
-      });
-      state.isRecording = true;
-      $("micBtn").textContent = t("btn_stop_mic");
-      $("micBtn").classList.add("danger");
-      $("micBtn").classList.remove("primary");
-      updateStatusChip();
-    } catch (err) {
-      toast(String(err));
-    }
-  } else {
-    try {
-      const res = await invoke("stop_live");
-      await handleLiveEvents(res.events || []);
-      state.allLiveWords.push(...state.sessionCommittedWords);
-      $("livePartial").textContent = "";
-      if (state.globalTriggeredRecording && state.settings.auto_paste) {
-        const phrase = await maybeNormalize(wordsToText(state.sessionCommittedWords));
-        if (phrase) await invoke("paste_at_cursor", { text: phrase });
-      }
-    } catch (err) {
-      toast(String(err));
-    } finally {
-      state.isRecording = false;
-      state.globalTriggeredRecording = false;
-      $("micBtn").textContent = t("btn_start_mic");
-      $("micBtn").classList.remove("danger");
-      $("micBtn").classList.add("primary");
-      updateStatusChip();
-    }
-  }
+  if (!state.isRecording) await startDictation(fromHotkey);
+  else await stopDictation(false);
 }
 
 async function decodeTo16kMono(file) {
@@ -442,11 +684,11 @@ async function processBatchFiles(fileList) {
           "x-beam": $("fileQualitySelect").value,
         },
       });
-      res.text = await maybeNormalize(res.text);
+      res.text = await postProcess(res.text, true);
       state.lastFileResult = res;
       combinedTexts.push(files.length > 1 ? `=== ${f.name} ===\n${res.text}` : res.text);
       $("fileEditor").value = combinedTexts.join("\n\n");
-      $("fileMetaLabel").textContent = `${res.lang} • ${res.duration_sec.toFixed(1)}s • ${res.elapsed_sec.toFixed(2)}s`;
+      $("fileMetaLabel").textContent = `${res.lang} · ${res.duration_sec.toFixed(1)}s · ${res.elapsed_sec.toFixed(2)}s`;
       renderWordTimeline(res.words || []);
 
       await invoke("add_history", {
@@ -475,9 +717,17 @@ async function processBatchFiles(fileList) {
 
 function renderWordTimeline(words) {
   const tl = $("wordTimeline");
+  const split = $("fileSplitCard");
   tl.innerHTML = "";
-  for (const w of words) {
-    if (!w.text || w.text === "\n" || w.text === "\n\n") continue;
+  const valid = (words || []).filter((w) => w.text && w.text !== "\n" && w.text !== "\n\n");
+  if (!valid.length) {
+    tl.classList.add("hidden");
+    split.classList.add("no-words");
+    return;
+  }
+  tl.classList.remove("hidden");
+  split.classList.remove("no-words");
+  for (const w of valid) {
     const chip = document.createElement("button");
     chip.className = "word-chip";
     chip.textContent = w.text;
@@ -512,18 +762,20 @@ function renderHistory() {
     card.innerHTML = `
       <div class="action-bar">
         <strong>${item.title}</strong>
-        <span class="hint-chip">${item.model_id} • ${item.lang} • ${dt}</span>
+        <span class="hint-chip">${item.model_id} · ${item.lang} · ${dt}</span>
       </div>
       <p dir="auto">${item.text}</p>
       <div class="action-bar"></div>
     `;
     const bar = card.querySelector(".action-bar:last-child");
     const copyB = document.createElement("button");
-    copyB.className = "btn"; copyB.textContent = t("btn_copy");
-    copyB.onclick = () => navigator.clipboard.writeText(item.text);
+    copyB.className = "btn sm";
+    copyB.innerHTML = `${ICONS.copy()}<span>${t("btn_copy")}</span>`;
+    copyB.onclick = () => { navigator.clipboard.writeText(item.text); toast("Copied"); };
 
     const delB = document.createElement("button");
-    delB.className = "btn danger"; delB.textContent = t("btn_delete");
+    delB.className = "btn sm danger";
+    delB.innerHTML = `${ICONS.trash()}<span>${t("btn_delete")}</span>`;
     delB.onclick = async () => {
       state.history = await invoke("delete_history_item", { id: item.id });
       renderHistory();
@@ -540,22 +792,29 @@ async function refreshBugsLog() {
 // Navigation & UI events
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.onclick = () => {
+    const view = btn.dataset.view;
+    state.activeView = view;
     document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     btn.classList.add("active");
-    $(`view-${btn.dataset.view}`).classList.add("active");
-    $("viewTitle").textContent = t(`nav_${btn.dataset.view}`);
-    if (btn.dataset.view === "history") refreshHistory();
-    if (btn.dataset.view === "bugs") refreshBugsLog();
+    $(`view-${view}`).classList.add("active");
+    updateViewTitle();
+    if (view === "history") refreshHistory();
+    if (view === "bugs") refreshBugsLog();
   };
 });
 
 $("collapseNavBtn").onclick = () => $("sidebar").classList.toggle("collapsed");
-$("quickLangSelect").onchange = async (e) => {
-  state.settings.ui_lang = e.target.value;
-  await saveSettings();
-  applyThemeAndI18n();
+$("quickLangBtn").onclick = (e) => {
+  e.stopPropagation();
+  $("langPopover").classList.toggle("hidden");
 };
+document.addEventListener("click", (e) => {
+  if (!$("langPopover").contains(e.target) && e.target !== $("quickLangBtn")) {
+    $("langPopover").classList.add("hidden");
+  }
+});
+
 $("quickThemeBtn").onclick = async () => {
   state.settings.theme_mode = state.settings.theme_mode === "dark" ? "light" : "dark";
   await saveSettings();
@@ -581,10 +840,135 @@ $("fontSizeRange").oninput = async (e) => {
   applyThemeAndI18n();
   await saveSettings();
 };
-$("persianNormToggle").onchange = async (e) => { state.settings.persian_normalizer = e.target.checked; await saveSettings(); };
-$("hotkeyToggle").onchange = async (e) => { state.settings.global_hotkey_enabled = e.target.checked; await saveSettings(); };
-$("autoPasteToggle").onchange = async (e) => { state.settings.auto_paste = e.target.checked; await saveSettings(); };
 
+// Settings bindings
+$("hotkeyToggle").onchange = async (e) => { state.settings.global_hotkey_enabled = e.target.checked; await saveSettings(); };
+
+$("shortcutRecorderBtn").onclick = () => {
+  if (state.isRecordingShortcut) return;
+  state.isRecordingShortcut = true;
+  const btn = $("shortcutRecorderBtn");
+  btn.classList.add("recording");
+  btn.textContent = t("shortcut_listening");
+
+  const onKey = async (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (["Control", "Shift", "Alt", "Meta"].includes(ev.key)) return;
+    if (ev.key === "Escape") {
+      cleanup();
+      applyThemeAndI18n();
+      return;
+    }
+    const parts = [];
+    if (ev.ctrlKey) parts.push("Ctrl");
+    if (ev.shiftKey) parts.push("Shift");
+    if (ev.altKey) parts.push("Alt");
+    let keyName = ev.key === " " ? "Space" : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key;
+    parts.push(keyName);
+    state.settings.shortcut = parts.join("+");
+    cleanup();
+    await saveSettings();
+    applyThemeAndI18n();
+    toast(`Shortcut set: ${state.settings.shortcut}`);
+  };
+  const cleanup = () => {
+    state.isRecordingShortcut = false;
+    btn.classList.remove("recording");
+    window.removeEventListener("keydown", onKey, true);
+  };
+  window.addEventListener("keydown", onKey, true);
+};
+
+document.querySelectorAll("#shortcutModeGroup .seg-btn").forEach((b) => {
+  b.onclick = async () => {
+    state.settings.shortcut_mode = b.dataset.mode;
+    await saveSettings();
+    applyThemeAndI18n();
+  };
+});
+document.querySelectorAll("#overlayStyleGroup .seg-btn").forEach((b) => {
+  b.onclick = async () => {
+    state.settings.overlay_style = b.dataset.style;
+    await saveSettings();
+    applyThemeAndI18n();
+  };
+});
+document.querySelectorAll("#overlayPosGroup .seg-btn").forEach((b) => {
+  b.onclick = async () => {
+    state.settings.overlay_position = b.dataset.pos;
+    await saveSettings();
+    applyThemeAndI18n();
+  };
+});
+$("testOverlayBtn").onclick = async () => {
+  const style = state.settings.overlay_style === "none" ? "minimal" : state.settings.overlay_style;
+  await invoke("show_overlay", {
+    payload: {
+      style,
+      position: state.settings.overlay_position || "bottom",
+      status: "recording",
+      text: "Minab Transcribe floating pill preview...",
+      lang: $("liveLangInput").value || "fa",
+    },
+  });
+  setTimeout(() => invoke("hide_overlay").catch(() => {}), 2600);
+};
+
+$("autoPasteToggle").onchange = async (e) => { state.settings.auto_paste = e.target.checked; await saveSettings(); };
+$("pasteMethodSelect").onchange = async (e) => { state.settings.paste_method = e.target.value; await saveSettings(); };
+$("trailingSpaceToggle").onchange = async (e) => { state.settings.append_trailing_space = e.target.checked; await saveSettings(); };
+$("autoSubmitToggle").onchange = async (e) => { state.settings.auto_submit = e.target.checked; await saveSettings(); };
+$("clipboardRestoreToggle").onchange = async (e) => { state.settings.clipboard_restore = e.target.checked; await saveSettings(); };
+$("audioFeedbackToggle").onchange = async (e) => { state.settings.audio_feedback = e.target.checked; await saveSettings(); };
+$("audioVolumeRange").oninput = async (e) => {
+  state.settings.audio_volume = Number(e.target.value) / 100;
+  $("volumeValLabel").textContent = `${e.target.value}%`;
+  await saveSettings();
+};
+$("muteWhileRecToggle").onchange = async (e) => { state.settings.mute_while_recording = e.target.checked; await saveSettings(); };
+$("persianNormToggle").onchange = async (e) => { state.settings.persian_normalizer = e.target.checked; await saveSettings(); };
+$("fillerRemovalToggle").onchange = async (e) => { state.settings.filler_word_removal = e.target.checked; await saveSettings(); };
+
+$("addCustomWordBtn").onclick = async () => {
+  const from = ($("customFromInput").value || "").trim();
+  const to = ($("customToInput").value || "").trim();
+  if (!from) return;
+  state.settings.custom_words = state.settings.custom_words || [];
+  state.settings.custom_words.push({ from, to });
+  $("customFromInput").value = "";
+  $("customToInput").value = "";
+  await saveSettings();
+  renderCustomWords();
+};
+
+$("unloadTimeoutSelect").onchange = async (e) => { state.settings.unload_timeout_min = Number(e.target.value); await saveSettings(); };
+$("unloadNowBtn").onclick = async () => {
+  await invoke("unload_model");
+  state.loadedModelId = null;
+  updateStatusChip();
+  renderModels();
+  toast("Model unloaded from RAM");
+};
+$("closeToTrayToggle").onchange = async (e) => { state.settings.close_to_tray = e.target.checked; await saveSettings(); };
+$("startHiddenToggle").onchange = async (e) => { state.settings.start_hidden = e.target.checked; await saveSettings(); };
+$("autostartToggle").onchange = async (e) => { state.settings.autostart = e.target.checked; await saveSettings(); };
+
+const saveLlm = async () => {
+  state.settings.llm_enabled = $("llmEnabledToggle").checked;
+  state.settings.llm_url = $("llmUrlInput").value.trim();
+  state.settings.llm_model = $("llmModelInput").value.trim();
+  state.settings.llm_api_key = $("llmApiKeyInput").value;
+  state.settings.llm_prompt = $("llmPromptInput").value;
+  await saveSettings();
+};
+$("llmEnabledToggle").onchange = saveLlm;
+$("llmUrlInput").onchange = saveLlm;
+$("llmModelInput").onchange = saveLlm;
+$("llmApiKeyInput").onchange = saveLlm;
+$("llmPromptInput").onchange = saveLlm;
+
+// Live & File Actions
 $("micBtn").onclick = () => toggleMic(false);
 $("clearLiveBtn").onclick = () => {
   state.sessionStartText = "";
@@ -663,19 +1047,27 @@ $("checkUpdateBtn").onclick = async () => {
   box.classList.remove("hidden");
   box.textContent = t("update_checking");
   try {
-    const info = await invoke("check_updates");
-    box.innerHTML = info.has_update
-      ? `${t("update_available")} <strong>v${info.latest_version}</strong> — <a href="${info.release_url}" target="_blank">Download ↗</a>`
-      : `✅ ${t("update_latest")} (v${info.current_version})`;
+    state.lastUpdateInfo = await invoke("check_updates");
+    renderUpdateBox();
   } catch (err) {
-    box.textContent = String(err);
+    state.lastUpdateInfo = { error: String(err) };
+    renderUpdateBox();
   }
 };
 
+// Backend Events
 listen("live-events", (ev) => handleLiveEvents(ev.payload || []));
 listen("live-error", (ev) => toast(String(ev.payload)));
 listen("audio-level", (ev) => { $("audioLevelFill").style.width = `${Math.round((ev.payload || 0) * 100)}%`; });
-listen("global-hotkey-triggered", () => toggleMic(true));
+listen("dictation-start", () => startDictation(true));
+listen("dictation-stop", () => stopDictation(false));
+listen("dictation-cancel", () => stopDictation(true));
+listen("dictation-toggle", () => toggleMic(true));
+listen("model-unloaded", () => {
+  state.loadedModelId = null;
+  updateStatusChip();
+  renderModels();
+});
 listen("hotkey-error", (ev) => invoke("log_client_event", { level: "WARN", component: "hotkey", message: String(ev.payload) }));
 listen("transcribe-progress", (ev) => {
   const pct = Math.round((ev.payload.progress || 0) * 100);
@@ -690,12 +1082,14 @@ listen("download-progress", (ev) => {
 });
 
 async function boot() {
+  window.mountStaticIcons();
   const [i18nRes, settingsRes] = await Promise.all([
     fetch("data/i18n-catalog.json").then((r) => r.json()),
     invoke("get_settings"),
   ]);
   state.i18n = i18nRes;
   state.settings = { ...state.settings, ...settingsRes };
+  if (!state.settings.ui_lang) state.settings.ui_lang = "en";
   await Promise.all([refreshDevices(), refreshModels(), refreshHistory()]);
   applyThemeAndI18n();
   if (state.modelsStatus?.models?.some((m) => m.id === state.settings.default_model && m.installed)) {

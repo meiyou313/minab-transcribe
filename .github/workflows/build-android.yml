@@ -80,16 +80,16 @@ jobs:
               export ANDROID_KEY_ALIAS="$DETECTED_ALIAS"
             fi
             gradle -p apps/android assembleRelease --no-daemon
-            cp apps/android/app/build/outputs/apk/release/app-release.apk dist/minab-transcribe-0.1.1-android.apk
+            cp apps/android/app/build/outputs/apk/release/app-release.apk dist/minab-transcribe-0.1.2-android.apk
             rm -f /tmp/minab-release.p12
           else
             gradle -p apps/android assembleDebug --no-daemon
-            cp apps/android/app/build/outputs/apk/debug/app-debug.apk dist/minab-transcribe-0.1.1-android.apk
+            cp apps/android/app/build/outputs/apk/debug/app-debug.apk dist/minab-transcribe-0.1.2-android.apk
           fi
-          ls -lh dist/minab-transcribe-0.1.1-android.apk
+          ls -lh dist/minab-transcribe-0.1.2-android.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: minab-transcribe-android
-          path: dist/minab-transcribe-0.1.1-android.apk
+          path: dist/minab-transcribe-0.1.2-android.apk

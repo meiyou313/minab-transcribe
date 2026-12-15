@@ -32,6 +32,8 @@ pub struct CatalogModel {
     pub size_mb: f64,
     pub languages: Vec<String>,
     #[serde(default)]
+    pub country_codes: Vec<String>,
+    #[serde(default)]
     pub flags: String,
     pub name_fa: String,
     pub name_en: String,
@@ -50,6 +52,7 @@ pub struct ModelStatus {
     pub file: String,
     pub size_mb: f64,
     pub languages: Vec<String>,
+    pub country_codes: Vec<String>,
     pub flags: String,
     pub name_fa: String,
     pub name_en: String,
@@ -140,6 +143,7 @@ impl ModelStore {
                 file: m.file.clone(),
                 size_mb: m.size_mb,
                 languages: m.languages.clone(),
+                country_codes: m.country_codes.clone(),
                 flags: m.flags.clone(),
                 name_fa: m.name_fa.clone(),
                 name_en: m.name_en.clone(),

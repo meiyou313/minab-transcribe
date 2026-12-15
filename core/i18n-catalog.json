@@ -1,343 +1,3549 @@
 {
-  "default_lang": "fa",
+  "default_lang": "en",
   "languages": [
     {
-      "code": "fa", "flag": "🇮🇷", "name": "فارسی", "dir": "rtl", "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
+      "code": "fa",
+      "flag": "🇮🇷",
+      "name": "فارسی",
+      "dir": "rtl",
+      "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
       "strings": {
         "subtitle": "تبدیل گفتار به متن کاملاً آفلاین",
-        "nav_live": "استودیو زنده", "nav_file": "فایل و دسته‌ای", "nav_history": "تاریخچه", "nav_models": "مدل‌ها (۷۵ زبان)",
-        "nav_theme": "ظاهر و زبان", "nav_bugs": "گزارش خطاها", "nav_faq": "سوالات متداول", "nav_about": "درباره و آپدیت",
-        "status_offline": "مدلی بارگذاری نشده", "status_ready": "مدل آماده", "status_rec": "در حال ضبط زنده...",
-        "btn_start_mic": "شروع ضبط زنده", "btn_stop_mic": "توقف ضبط", "btn_clear": "پاک کردن",
-        "btn_copy": "کپی", "btn_insert": "درج در صفحه فعال", "btn_save_history": "ذخیره در تاریخچه",
-        "btn_cancel": "لغو", "btn_download": "دانلود آفلاین", "btn_load": "بارگذاری", "btn_active": "فعال",
-        "btn_delete": "حذف مدل", "btn_import_model": "وارد کردن مدل محلی (.tzf / .gz)",
-        "btn_check_update": "بررسی نسخه جدید", "btn_download_log": "دانلود فایل لاگ",
-        "btn_clear_log": "پاک کردن لاگ", "btn_clear_history": "حذف کل تاریخچه",
-        "source_mic": "میکروفون", "source_system": "صدای سیستم / تب", "quality_label": "کیفیت",
-        "quality_1": "سریع (Beam 1)", "quality_2": "متعادل (Beam 2)", "quality_4": "دقیق (Beam 4)", "quality_8": "فوق‌دقیق (Beam 8)",
+        "nav_live": "استودیو زنده",
+        "nav_file": "فایل و دسته‌ای",
+        "nav_history": "تاریخچه",
+        "nav_models": "مدل‌ها",
+        "nav_theme": "ظاهر و زبان",
+        "nav_bugs": "گزارش خطاها",
+        "nav_faq": "سوالات متداول",
+        "nav_about": "درباره و آپدیت",
+        "status_offline": "مدلی بارگذاری نشده",
+        "status_ready": "مدل آماده",
+        "status_rec": "در حال ضبط زنده...",
+        "btn_start_mic": "شروع ضبط زنده",
+        "btn_stop_mic": "توقف ضبط",
+        "btn_clear": "پاک کردن",
+        "btn_copy": "کپی",
+        "btn_insert": "درج در صفحه فعال",
+        "btn_save_history": "ذخیره در تاریخچه",
+        "btn_cancel": "لغو",
+        "btn_download": "دانلود آفلاین",
+        "btn_load": "بارگذاری",
+        "btn_active": "فعال",
+        "btn_delete": "حذف مدل",
+        "btn_import_model": "وارد کردن مدل محلی (.tzf / .gz)",
+        "btn_check_update": "بررسی نسخه جدید",
+        "btn_download_log": "دانلود فایل لاگ",
+        "btn_clear_log": "پاک کردن لاگ",
+        "btn_clear_history": "حذف کل تاریخچه",
+        "source_mic": "میکروفون",
+        "source_system": "صدای سیستم / تب",
+        "quality_label": "کیفیت",
+        "quality_1": "سریع (Beam 1)",
+        "quality_2": "متعادل (Beam 2)",
+        "quality_4": "دقیق (Beam 4)",
+        "quality_8": "فوق‌دقیق (Beam 8)",
         "auto_detect": "تشخیص خودکار زبان (TinyLID)",
         "drop_hint": "فایل‌های صوتی، ویس تلگرام (.ogg/.opus) یا ویدیو را اینجا رها کنید یا کلیک کنید",
-        "theme_mode": "حالت نمایش", "theme_system": "هماهنگ با سیستم", "theme_dark": "تیره (Dark)", "theme_light": "روشن (Light)",
-        "accent_color": "رنگ اصلی", "ui_language": "زبان رابط کاربری", "font_size": "اندازه فونت",
+        "theme_mode": "حالت نمایش",
+        "theme_system": "هماهنگ با سیستم",
+        "theme_dark": "تیره (Dark)",
+        "theme_light": "روشن (Light)",
+        "accent_color": "رنگ اصلی",
+        "ui_language": "زبان رابط کاربری",
+        "font_size": "اندازه فونت",
         "persian_norm": "اصلاح هوشمند نیم‌فاصله و حروف فارسی",
         "global_hotkey": "کلید میانبر تایپ صوتی در کل سیستم (Ctrl+Shift+Space / Alt+Shift+M)",
-        "auto_paste": "درج خودکار در برنامه/مرورگر فعال", "models_dir": "پوشه ذخیره مدل‌ها:",
-        "search_placeholder": "جستجو...", "no_history": "هنوز موردی در تاریخچه ذخیره نشده است.",
-        "update_checking": "در حال بررسی گیتهاب...", "update_latest": "شما از آخرین نسخه استفاده می‌کنید", "update_available": "نسخه جدید موجود است:"
+        "auto_paste": "درج خودکار در برنامه/مرورگر فعال",
+        "models_dir": "پوشه ذخیره مدل‌ها:",
+        "search_placeholder": "جستجو...",
+        "no_history": "هنوز موردی در تاریخچه ذخیره نشده است.",
+        "update_checking": "در حال بررسی گیتهاب...",
+        "update_latest": "شما از آخرین نسخه استفاده می‌کنید",
+        "update_available": "نسخه جدید موجود است:",
+        "nav_appearance": "ظاهر و زبان",
+        "nav_settings": "تنظیمات",
+        "settings_dictation": "دیکته سراسری و کلید میانبر",
+        "settings_overlay": "نوار شناور روی صفحه (Overlay Pill)",
+        "settings_paste": "درج متن و خروجی",
+        "settings_audio": "صدا و بازخورد صوتی",
+        "settings_text": "پالایش متن و واژه‌های سفارشی",
+        "settings_system": "مصرف رم و سیستم",
+        "settings_llm": "ویرایش هوشمند با AI / Ollama (اختیاری - پیش‌فرض خاموش)",
+        "shortcut_label": "کلید میانبر دیکته",
+        "shortcut_record": "کلیک و فشردن کلیدها",
+        "shortcut_listening": "ترکیب کلید را فشار دهید...",
+        "shortcut_mode": "حالت فعال‌سازی",
+        "mode_hybrid": "ترکیبی (تک‌کلیک یا نگه‌داشتن)",
+        "mode_hold": "نگه‌داشتن (Push-to-Talk)",
+        "mode_toggle": "تغییر وضعیت (Toggle)",
+        "overlay_style": "سبک نوار شناور",
+        "overlay_minimal": "موج مینیمال",
+        "overlay_live": "نمایش زنده متن",
+        "overlay_none": "مخفی",
+        "overlay_position": "موقعیت نوار",
+        "pos_top": "بالا",
+        "pos_bottom": "پایین",
+        "paste_method": "روش درج متن",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (ترمینال)",
+        "paste_direct": "تایپ مستقیم یونیکد (بدون کلیپ‌بورد)",
+        "trailing_space": "افزودن فاصله خودکار بعد از هر جمله",
+        "auto_submit": "فشردن خودکار Enter بعد از درج متن",
+        "clipboard_restore": "بازگرداندن کلیپ‌بورد قبلی بعد از درج",
+        "audio_feedback": "پخش زنگ ملایم شروع و پایان ضبط",
+        "audio_volume": "بلندی صدای زنگ",
+        "mute_while_recording": "قطع موقت صدای سیستم هنگام ضبط",
+        "filler_removal": "حذف خودکار کلمات اضافه (اممم، آآآ، um، uh)",
+        "custom_words": "واژه‌نامه و جایگزینی سفارشی",
+        "custom_from_placeholder": "کلمه گفتاری...",
+        "custom_to_placeholder": "جایگزین شود با...",
+        "btn_add": "افزودن",
+        "unload_timeout": "آزادسازی خودکار رم در زمان بیکاری",
+        "unload_never": "هرگز",
+        "close_to_tray": "کوچک شدن در سینی سیستم هنگام بستن پنجره",
+        "start_hidden": "اجرا به‌صورت مخفی در سینی سیستم",
+        "autostart": "اجرای خودکار همراه با روشن شدن ویندوز",
+        "llm_enabled": "فعال‌سازی ویرایش اختیاری با OpenAI / Ollama",
+        "llm_url": "آدرس API",
+        "llm_model": "نام مدل",
+        "llm_api_key": "کلید API (برای Ollama محلی خالی بماند)",
+        "llm_prompt": "دستور ویرایش متن",
+        "esc_cancel_hint": "با فشردن Esc هنگام ضبط، عملیات بدون تایپ لغو می‌شود",
+        "font_preview_sample": "پیش‌نمایش زنده فونت و اندازه متن — Minab Transcribe Offline Preview 123",
+        "model_load_hint": "ابتدا یک مدل را دانلود یا بارگذاری کنید",
+        "pill_test": "پیش‌نمایش نوار شناور"
       },
       "faq": [
-        { "category": "۱. شروع کار و حریم خصوصی", "items": [
-          { "q": "آیا برنامه واقعاً بدون اینترنت کار می‌کند؟", "a": "بله. پس از دانلود یک‌باره مدل زبان، تمام پردازش‌های صدا و متن ۱۰۰٪ روی پردازنده دستگاه شما انجام می‌شود و هیچ صدایی به سرور ارسال نمی‌شود." },
-          { "q": "مدل‌ها و داده‌ها در ویندوز کجا ذخیره می‌شوند؟", "a": "مدل‌ها، تنظیمات، تاریخچه و لاگ‌ها مستقیماً در پوشه‌های models و data کنار فایل اجرایی برنامه ذخیره می‌شوند تا نسخه پرتابل و نصبی کاملاً خودکفا باشند." }
-        ]},
-        { "category": "۲. مدل‌ها و زبان‌ها", "items": [
-          { "q": "کدام مدل برای فارسی بهتر است؟", "a": "برای فارسی خالص مدل «fa» (۳۴ مگابایت) بالاترین دقت را دارد. برای گفتار ترکیبی فارسی و انگلیسی مدل «en-fa» (۲۸.۷ مگابایت) پیشنهاد می‌شود. همه ۳۸ مدل رسمی (۷۵ زبان) در دسترس‌اند." },
-          { "q": "تشخیص خودکار زبان (TinyLID) چیست؟", "a": "با دانلود ماژول اختیاری TinyLID، برنامه زبان گفتار را به‌صورت آفلاین شناسایی کرده و مدل مناسب را پیشنهاد می‌دهد." }
-        ]},
-        { "category": "۳. حالت‌های کیفیت و ویرایش", "items": [
-          { "q": "تفاوت کیفیت سریع، متعادل، دقیق و فوق‌دقیق چیست؟", "a": "سریع (Beam 1) برای دیکته زنده کم‌تاخیر، متعادل (Beam 2) برای سرعت بالا، دقیق (Beam 4) حالت پیش‌فرض، و فوق‌دقیق (Beam 8) برای بالاترین دقت در فایل‌های مهم است." },
-          { "q": "آیا می‌توان متن خروجی را ویرایش و با صدا همگام کرد؟", "a": "بله، کادر متن خروجی قابل ویرایش است و با کلیک روی کلمات زمان‌دار، پخش‌کننده صوتی دقیقاً به همان ثانیه می‌پرد." }
-        ]},
-        { "category": "۴. دیکته در مرورگر، ویندوز و اندروید", "items": [
-          { "q": "چطور مستقیم در مرورگر یا برنامه‌های دیگر تایپ صوتی کنم؟", "a": "در ویندوز با کلید Ctrl+Shift+Space، در افزونه مرورگر با Alt+Shift+M روی هر کادر متنی، و در اندروید با فعال‌سازی کیبورد صوتی Minab می‌توانید مستقیم تایپ کنید." },
-          { "q": "آیا صدای ویدیو یا جلسه آنلاین هم تبدیل می‌شود؟", "a": "بله؛ در ویندوز «صدای سیستم» و در افزونه «صدای تب» را انتخاب کنید." }
-        ]},
-        { "category": "۵. آپدیت، تاریخچه و گزارش خطا", "items": [
-          { "q": "آیا نسخه‌های جدید اندروید روی نسخه قبلی نصب می‌شوند؟", "a": "بله، از نسخه 0.1.1 کلید امضای ثابت فعال است و اطلاعات و مدل‌های دانلودشده با آپدیت حفظ می‌شوند." },
-          { "q": "چطور خطاها را گزارش دهم؟", "a": "در بخش «گزارش خطاها (Open Bugs Log)» می‌توانید لاگ کامل را مشاهده و با فرمت .log دانلود کنید." }
-        ]}
-      ]
+        {
+          "category": "۱. شروع کار، حریم خصوصی و ذخیره‌سازی",
+          "items": [
+            {
+              "q": "آیا برنامه واقعاً بدون اینترنت کار می‌کند؟",
+              "a": "بله. پس از دانلود یک‌باره مدل زبان (حدود ۲۹ تا ۳۷ مگابایت)، تمام پردازش صدا، تشخیص گفتار و تشخیص فعالیت صوتی (Silero VAD) ۱۰۰٪ روی پردازنده دستگاه شما انجام می‌شود و هیچ صدایی به سرور ارسال نمی‌شود."
+            },
+            {
+              "q": "مدل‌ها و داده‌ها در ویندوز کجا ذخیره می‌شوند؟",
+              "a": "مدل‌ها، تنظیمات، تاریخچه و لاگ‌ها مستقیماً در پوشه‌های models و data کنار فایل اجرایی برنامه ذخیره می‌شوند تا هم نسخه نصبی و هم نسخه پرتابل کاملاً خودکفا باشند."
+            },
+            {
+              "q": "آیا ظاهر راست‌چین/چپ‌چین با تغییر زبان به هم می‌ریزد؟",
+              "a": "خیر. چیدمان کلی برنامه همیشه منظم و ثابت است و تنها زبان نوشتار، فونت (مثلاً وزیرمتن برای فارسی/عربی/کردی/اردو) و جهت هوشمند کادر متن تغییر می‌کند."
+            }
+          ]
+        },
+        {
+          "category": "۲. مدل‌ها، زبان‌ها و مدیریت رم",
+          "items": [
+            {
+              "q": "کدام مدل برای فارسی بهتر است؟",
+              "a": "برای فارسی خالص مدل «fa» (۳۴ مگابایت) بالاترین دقت را دارد. برای گفتار ترکیبی فارسی و انگلیسی مدل «en-fa» (۲۸.۷ مگابایت) بهترین انتخاب است. تمام ۳۸ مدل رسمی (۷۵ زبان) قابل دانلود، حذف و واردسازی محلی هستند."
+            },
+            {
+              "q": "تشخیص خودکار زبان (TinyLID) چیست؟",
+              "a": "با دانلود ماژول اختیاری TinyLID، برنامه بدون نیاز به اینترنت زبان فایل صوتی را تشخیص داده و مدل مناسب را پیشنهاد می‌دهد."
+            },
+            {
+              "q": "چطور رم لپ‌تاپ‌های ضعیف آزاد بماند؟",
+              "a": "در بخش تنظیمات می‌توانید گزینه «آزادسازی خودکار رم در زمان بیکاری» (مثلاً ۵ یا ۱۵ دقیقه) را فعال کنید تا مدل پس از عدم استفاده از حافظه تخلیه شود."
+            }
+          ]
+        },
+        {
+          "category": "۳. دیکته سراسری، نوار شناور و کنترل کلیدها",
+          "items": [
+            {
+              "q": "چطور مستقیم در مرورگر یا تلگرام تایپ صوتی کنم؟",
+              "a": "در تنظیمات می‌توانید کلید میانبر دلخواه (پیش‌فرض Ctrl+Shift+Space) و حالت دلخواه را انتخاب کنید: ترکیبی (تک‌کلیک برای شروع/توقف یا نگه‌داشتن طولانی)، Push-to-Talk یا Toggle."
+            },
+            {
+              "q": "نوار شناور (Overlay Pill) و کلید Esc چه کار می‌کنند؟",
+              "a": "هنگام دیکته، یک نوار کوچک و بدون گرفتن فوکوس پنجره در بالا یا پایین صفحه ظاهر می‌شود که موج صدا یا متن زنده را نشان می‌دهد. با فشردن Esc دیکته بدون تایپ لغو می‌شود."
+            },
+            {
+              "q": "تفاوت روش‌های درج متن (Ctrl+V، ترمینال و تایپ مستقیم یونیکد) چیست؟",
+              "a": "حالت Ctrl+V سریع‌ترین روش در اکثر برنامه‌هاست (با قابلیت بازگردانی کلیپ‌بورد قبلی). Ctrl+Shift+V مخصوص ترمینال‌هاست و «تایپ مستقیم یونیکد» بدون دست‌زدن به کلیپ‌بورد متن را مستقیماً تایپ می‌کند."
+            }
+          ]
+        },
+        {
+          "category": "۴. پالایش متن، فایل، زیرنویس و AI اختیاری",
+          "items": [
+            {
+              "q": "حذف کلمات اضافه و واژه‌نامه سفارشی چگونه کار می‌کند؟",
+              "a": "در تنظیمات می‌توانید حذف تپق‌ها و کلمات اضافه (اممم، آآآ، um، uh) و جایگزینی خودکار واژه‌های خاص یا اصطلاحات فنی را تعریف کنید."
+            },
+            {
+              "q": "آیا هوش مصنوعی (LLM / Ollama) پیش‌فرض روشن است؟",
+              "a": "خیر. پیش‌فرض خاموش است تا برنامه ۱۰۰٪ آفلاین بماند؛ اما در صورت تمایل می‌توانید در تنظیمات آن را به Ollama محلی یا API سازگار با OpenAI متصل کنید."
+            },
+            {
+              "q": "چه کیفیت‌ها و خروجی‌هایی برای فایل صوتی وجود دارد؟",
+              "a": "۴ سطح کیفیت سریع (Beam 1)، متعادل (Beam 2)، دقیق (Beam 4) و فوق‌دقیق (Beam 8) با خروجی ویرایش‌پذیر TXT، SRT، VTT و JSON همراه با تایم‌لاین کلمات."
+            }
+          ]
+        },
+        {
+          "category": "۵. اندروید، افزونه مرورگر، آپدیت و گزارش خطا",
+          "items": [
+            {
+              "q": "کیبورد صوتی اندروید و آپدیت نسخه‌ها چگونه است؟",
+              "a": "در اندروید با طراحی مدرن جدید می‌توانید علاوه بر ضبط و تبدیل فایل، «کیبورد صوتی Minab» را برای تایپ در واتساپ و تلگرام فعال کنید. تمام آپدیت‌ها با کلید امضای ثابت روی نسخه قبلی نصب می‌شوند."
+            },
+            {
+              "q": "افزونه کروم و فایرفاکس چه قابلیت‌هایی دارد؟",
+              "a": "موتور WebAssembly بدون نیاز به نصب برنامه جدا با پشتیبانی از صدای میکروفون، صدای تب مرورگر، فایل‌ها و درج مستقیم در صفحات وب (Alt+Shift+M)."
+            }
+          ]
+        }
+      ],
+      "country_code": "IR"
     },
     {
-      "code": "en", "flag": "🇺🇸", "name": "English", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+      "code": "en",
+      "flag": "🇺🇸",
+      "name": "English",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
       "strings": {
         "subtitle": "100% Offline Speech-to-Text",
-        "nav_live": "Live Studio", "nav_file": "File & Batch", "nav_history": "History", "nav_models": "Models (75 Langs)",
-        "nav_theme": "Appearance & Lang", "nav_bugs": "Open Bugs Log", "nav_faq": "FAQ", "nav_about": "About & Updates",
-        "status_offline": "No model loaded", "status_ready": "Model ready", "status_rec": "Listening live...",
-        "btn_start_mic": "Start Live Capture", "btn_stop_mic": "Stop", "btn_clear": "Clear",
-        "btn_copy": "Copy", "btn_insert": "Insert into Active Page", "btn_save_history": "Save to History",
-        "btn_cancel": "Cancel", "btn_download": "Download Offline", "btn_load": "Load", "btn_active": "Active",
-        "btn_delete": "Delete", "btn_import_model": "Import Local Model (.tzf / .gz)",
-        "btn_check_update": "Check for Updates", "btn_download_log": "Download Log (.log)",
-        "btn_clear_log": "Clear Log", "btn_clear_history": "Clear All History",
-        "source_mic": "Microphone", "source_system": "System / Tab Audio", "quality_label": "Quality",
-        "quality_1": "Fast (Beam 1)", "quality_2": "Balanced (Beam 2)", "quality_4": "Accurate (Beam 4)", "quality_8": "Ultra (Beam 8)",
+        "nav_live": "Live Studio",
+        "nav_file": "File & Batch",
+        "nav_history": "History",
+        "nav_models": "Models",
+        "nav_theme": "Appearance",
+        "nav_bugs": "Bug Logs",
+        "nav_faq": "FAQ",
+        "nav_about": "About",
+        "status_offline": "No model loaded",
+        "status_ready": "Model ready",
+        "status_rec": "Listening live...",
+        "btn_start_mic": "Start Live Capture",
+        "btn_stop_mic": "Stop",
+        "btn_clear": "Clear",
+        "btn_copy": "Copy",
+        "btn_insert": "Insert into Active Page",
+        "btn_save_history": "Save to History",
+        "btn_cancel": "Cancel",
+        "btn_download": "Download Offline",
+        "btn_load": "Load",
+        "btn_active": "Active",
+        "btn_delete": "Delete",
+        "btn_import_model": "Import Local Model (.tzf / .gz)",
+        "btn_check_update": "Check for Updates",
+        "btn_download_log": "Download Log (.log)",
+        "btn_clear_log": "Clear Log",
+        "btn_clear_history": "Clear All History",
+        "source_mic": "Microphone",
+        "source_system": "System / Tab Audio",
+        "quality_label": "Quality",
+        "quality_1": "Fast (Beam 1)",
+        "quality_2": "Balanced (Beam 2)",
+        "quality_4": "Accurate (Beam 4)",
+        "quality_8": "Ultra (Beam 8)",
         "auto_detect": "Auto Detect (TinyLID)",
         "drop_hint": "Drop audio, Telegram voice (.ogg/.opus), or video files here, or click to pick",
-        "theme_mode": "Theme Mode", "theme_system": "System", "theme_dark": "Dark", "theme_light": "Light",
-        "accent_color": "Accent Color", "ui_language": "Interface Language", "font_size": "Font Size",
+        "theme_mode": "Theme Mode",
+        "theme_system": "System",
+        "theme_dark": "Dark",
+        "theme_light": "Light",
+        "accent_color": "Accent Color",
+        "ui_language": "Interface Language",
+        "font_size": "Font Size",
         "persian_norm": "Smart Persian ZWNJ & Character Normalizer",
         "global_hotkey": "System/Browser Dictation Hotkey (Ctrl+Shift+Space / Alt+Shift+M)",
-        "auto_paste": "Auto-paste into active window/tab", "models_dir": "Models folder:",
-        "search_placeholder": "Search...", "no_history": "No transcripts saved yet.",
-        "update_checking": "Checking GitHub...", "update_latest": "You are on the latest version", "update_available": "Update available:"
+        "auto_paste": "Auto-paste into active window/tab",
+        "models_dir": "Models folder:",
+        "search_placeholder": "Search...",
+        "no_history": "No transcripts saved yet.",
+        "update_checking": "Checking GitHub...",
+        "update_latest": "You are on the latest version",
+        "update_available": "Update available:",
+        "nav_appearance": "Appearance",
+        "nav_settings": "Settings",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybrid (Tap or Hold)",
+        "mode_hold": "Hold (Push-to-Talk)",
+        "mode_toggle": "Toggle",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Add",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
       },
       "faq": [
-        { "category": "1. Getting Started & Privacy", "items": [
-          { "q": "Is Minab Transcribe truly 100% offline?", "a": "Yes. After downloading a language pack (~29–37 MB), all recognition and voice activity detection run locally on your CPU. No audio leaves your device." },
-          { "q": "Where are models stored on Windows?", "a": "Models, settings, history, and logs live directly beside the executable in models/ and data/ folders for true portability." }
-        ]},
-        { "category": "2. Models & Languages", "items": [
-          { "q": "Are all tinyasr languages included?", "a": "Yes! All 38 official model packs covering 75 languages are listed in the Models tab with search, download, delete, and local import." },
-          { "q": "What does TinyLID Auto Detect do?", "a": "TinyLID detects the spoken language locally in seconds before transcription." }
-        ]},
-        { "category": "3. Quality Modes & Player", "items": [
-          { "q": "What are the 4 quality modes?", "a": "Fast (Beam 1) for real-time dictation, Balanced (Beam 2), Accurate (Beam 4), and Ultra (Beam 8) for maximum file accuracy." },
-          { "q": "Can I edit text and seek audio by word?", "a": "Yes. Transcripts are editable and clicking any timestamped word jumps the audio player directly to that moment." }
-        ]},
-        { "category": "4. Global Dictation & Capture", "items": [
-          { "q": "How do I dictate directly into a browser or other apps?", "a": "Use Ctrl+Shift+Space on Windows, Alt+Shift+M in Chrome/Firefox webpages, or enable the Minab Voice Keyboard on Android." },
-          { "q": "Can it capture system or browser tab audio?", "a": "Yes—choose System Audio on Windows or Tab Audio in the browser extension." }
-        ]},
-        { "category": "5. Updates, History & Logs", "items": [
-          { "q": "Do Android updates keep my models?", "a": "Yes. Starting in v0.1.1, builds share a persistent signing key for seamless in-place upgrades." },
-          { "q": "How do I export bug logs?", "a": "Open the Open Bugs Log tab and click Download Log (.log) to save a diagnostic report." }
-        ]}
-      ]
+        {
+          "category": "1. Privacy, Storage & Interface",
+          "items": [
+            {
+              "q": "Is Minab Transcribe truly 100% offline?",
+              "a": "Yes. After a one-time ~29–37 MB model download, speech recognition and Silero VAD run locally on your CPU. No audio or text leaves your device unless you manually enable optional LLM post-processing."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            },
+            {
+              "q": "Does switching to Persian/Arabic flip the app layout?",
+              "a": "No. In v0.1.2 the shell layout stays fixed and consistent regardless of UI language; only translated strings, the Vazirmatn font, and transcript text-box BiDi direction change."
+            }
+          ]
+        },
+        {
+          "category": "2. Models, Languages & RAM Management",
+          "items": [
+            {
+              "q": "Are all tinyasr models and languages supported?",
+              "a": "Yes. All 38 official Zipformer2 INT4 packs covering 75 languages are available in the Models tab with miniature country flags, download, delete, and local .tzf/.gz import."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            },
+            {
+              "q": "What does TinyLID Auto-Detect do?",
+              "a": "TinyLID is an optional ~3.7 MB pack that identifies the spoken language of an audio clip offline before transcribing."
+            }
+          ]
+        },
+        {
+          "category": "3. Global Dictation, Floating Pill & Paste Options",
+          "items": [
+            {
+              "q": "How does Global Dictation work across Windows apps?",
+              "a": "Customize your shortcut in Settings (default Ctrl+Shift+Space) and choose Hybrid (tap to toggle OR hold to push-to-talk), Hold, or Toggle mode. Press Esc anytime while recording to cancel without pasting."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            },
+            {
+              "q": "Which paste methods and audio options are included?",
+              "a": "Choose Ctrl+V, Ctrl+Shift+V (for terminals), or Direct Unicode Typing (bypasses clipboard), plus optional trailing space, Enter auto-submit, clipboard restore, start/stop chime, and auto-mute system audio while recording."
+            }
+          ]
+        },
+        {
+          "category": "4. Text Filters, Files & Optional LLM",
+          "items": [
+            {
+              "q": "What do Custom Words and Filler Removal do?",
+              "a": "Filler Removal strips hesitations (um, uh, erm, اممم, آآآ), and Custom Words lets you define automatic word/phrase replacements after transcription."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            },
+            {
+              "q": "What file formats and quality modes are supported?",
+              "a": "Drop MP3, OGG/OPUS (Telegram voice notes), WAV, M4A, MP4, or WebM files and pick Fast (Beam 1), Balanced (Beam 2), Accurate (Beam 4), or Ultra (Beam 8) with TXT, SRT, VTT, JSON exports and clickable word timestamps."
+            }
+          ]
+        },
+        {
+          "category": "5. Android, Browser Extensions & Updates",
+          "items": [
+            {
+              "q": "Do Android updates preserve models and history?",
+              "a": "Yes. Signed APKs upgrade cleanly in-place while keeping your downloaded language packs, history, and Voice Keyboard settings."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "US"
     },
     {
-      "code": "ar", "flag": "🇸🇦", "name": "العربية", "dir": "rtl", "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
-      "strings": { "subtitle": "تحويل الكلام إلى نص دون إنترنت", "nav_live": "استوديو مباشر", "nav_file": "الملفات والدفعات", "nav_history": "السجل", "nav_models": "النماذج (75 لغة)", "nav_theme": "المظهر واللغة", "nav_bugs": "سجل الأخطاء", "nav_faq": "الأسئلة الشائعة", "nav_about": "حول والتحديثات", "btn_start_mic": "بدء التسجيل", "btn_stop_mic": "إيقاف", "btn_download": "تنزيل", "btn_delete": "حذف", "btn_check_update": "التحقق من التحديثات", "theme_dark": "داكن", "theme_light": "فاتح" },
+      "code": "ar",
+      "flag": "🇸🇦",
+      "name": "العربية",
+      "dir": "rtl",
+      "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
+      "strings": {
+        "subtitle": "تحويل الكلام إلى نص دون إنترنت",
+        "nav_live": "استوديو مباشر",
+        "nav_file": "الملفات والدفعات",
+        "nav_history": "السجل",
+        "nav_models": "النماذج (75 لغة)",
+        "nav_theme": "المظهر واللغة",
+        "nav_bugs": "سجل الأخطاء",
+        "nav_faq": "الأسئلة الشائعة",
+        "nav_about": "حول والتحديثات",
+        "btn_start_mic": "بدء التسجيل",
+        "btn_stop_mic": "إيقاف",
+        "btn_download": "تنزيل",
+        "btn_delete": "حذف",
+        "btn_check_update": "التحقق من التحديثات",
+        "theme_dark": "داكن",
+        "theme_light": "فاتح",
+        "nav_appearance": "المظهر",
+        "nav_settings": "الإعدادات",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "هجين",
+        "mode_hold": "ضغط مستمر",
+        "mode_toggle": "تبديل",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "إزالة كلمات الحشو",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "إضافة",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "تصغير إلى شريط النظام",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. البدء والخصوصية", "items": [{ "q": "هل يعمل التطبيق بدون إنترنت؟", "a": "نعم، بعد تنزيل نموذج اللغة تعمل جميع العمليات محلياً بنسبة 100% دون إرسال الصوت إلى أي خادم." }, { "q": "أين تُحفظ النماذج في ويندوز؟", "a": "تُحفظ في مجلدي models وdata بجانب الملف التنفيذي للتطبيق." }] },
-        { "category": "2. النماذج واللغات", "items": [{ "q": "هل تتوفر جميع اللغات؟", "a": "نعم، جميع الحزم الـ38 التي تغطي 75 لغة متاحة للتنزيل أو الحذف أو الاستيراد المحلي." }] },
-        { "category": "3. مستويات الجودة", "items": [{ "q": "ما هي أوضاع الجودة؟", "a": "سريع (Beam 1) ومتوازن (Beam 2) ودقيق (Beam 4) وفائق الدقة (Beam 8)." }] },
-        { "category": "4. الإملاء في المتصفح والتطبيقات", "items": [{ "q": "كيف أملي مباشرة داخل المتصفح؟", "a": "استخدم Ctrl+Shift+Space في ويندوز، أو Alt+Shift+M في المتصفح، أو لوحة مفاتيح Minab الصوتية في أندرويد." }] },
-        { "category": "5. التحديثات وسجل الأخطاء", "items": [{ "q": "كيف أتحقق من التحديثات وأصدّر السجل؟", "a": "من تبويب حول والتحديثات لفحص GitHub، ومن تبويب سجل الأخطاء لتنزيل ملف .log." }] }
-      ]
+        {
+          "category": "1. البدء والخصوصية",
+          "items": [
+            {
+              "q": "هل يعمل التطبيق بدون إنترنت؟",
+              "a": "نعم، بعد تنزيل نموذج اللغة تعمل جميع العمليات محلياً بنسبة 100% دون إرسال الصوت إلى أي خادم."
+            },
+            {
+              "q": "أين تُحفظ النماذج في ويندوز؟",
+              "a": "تُحفظ في مجلدي models وdata بجانب الملف التنفيذي للتطبيق."
+            }
+          ]
+        },
+        {
+          "category": "2. النماذج واللغات",
+          "items": [
+            {
+              "q": "هل تتوفر جميع اللغات؟",
+              "a": "نعم، جميع الحزم الـ38 التي تغطي 75 لغة متاحة للتنزيل أو الحذف أو الاستيراد المحلي."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. مستويات الجودة",
+          "items": [
+            {
+              "q": "ما هي أوضاع الجودة؟",
+              "a": "سريع (Beam 1) ومتوازن (Beam 2) ودقيق (Beam 4) وفائق الدقة (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. الإملاء في المتصفح والتطبيقات",
+          "items": [
+            {
+              "q": "كيف أملي مباشرة داخل المتصفح؟",
+              "a": "استخدم Ctrl+Shift+Space في ويندوز، أو Alt+Shift+M في المتصفح، أو لوحة مفاتيح Minab الصوتية في أندرويد."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. التحديثات وسجل الأخطاء",
+          "items": [
+            {
+              "q": "كيف أتحقق من التحديثات وأصدّر السجل؟",
+              "a": "من تبويب حول والتحديثات لفحص GitHub، ومن تبويب سجل الأخطاء لتنزيل ملف .log."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "SA"
     },
     {
-      "code": "tr", "flag": "🇹🇷", "name": "Türkçe", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "%100 Çevrimdışı Konuşmadan Metne", "nav_live": "Canlı Stüdyo", "nav_file": "Dosya ve Toplu", "nav_history": "Geçmiş", "nav_models": "Modeller", "nav_theme": "Görünüm ve Dil", "nav_bugs": "Hata Günlüğü", "nav_faq": "SSS", "nav_about": "Hakkında", "btn_start_mic": "Başlat", "btn_stop_mic": "Durdur", "btn_download": "İndir", "btn_delete": "Sil", "btn_check_update": "Güncellemeleri Kontrol Et" },
+      "code": "tr",
+      "flag": "🇹🇷",
+      "name": "Türkçe",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "%100 Çevrimdışı Konuşmadan Metne",
+        "nav_live": "Canlı Stüdyo",
+        "nav_file": "Dosya ve Toplu",
+        "nav_history": "Geçmiş",
+        "nav_models": "Modeller",
+        "nav_theme": "Görünüm ve Dil",
+        "nav_bugs": "Hata Günlüğü",
+        "nav_faq": "SSS",
+        "nav_about": "Hakkında",
+        "btn_start_mic": "Başlat",
+        "btn_stop_mic": "Durdur",
+        "btn_download": "İndir",
+        "btn_delete": "Sil",
+        "btn_check_update": "Güncellemeleri Kontrol Et",
+        "nav_appearance": "Görünüm",
+        "nav_settings": "Ayarlar",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hibrit",
+        "mode_hold": "Bas-Konuş",
+        "mode_toggle": "Aç/Kapat",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Dolgu kelimelerini temizle",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Ekle",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Kapatınca tepsiye küçült",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Başlangıç ve Gizlilik", "items": [{ "q": "Uygulama tamamen çevrimdışı mı?", "a": "Evet. Dil paketi indirildikten sonra tüm ses işleme cihazınızda CPU üzerinde yapılır." }] },
-        { "category": "2. Modeller ve Diller", "items": [{ "q": "Hangi diller destekleniyor?", "a": "75 dili kapsayan tüm 38 resmi tinyasr modeli indirilebilir ve silinebilir." }] },
-        { "category": "3. Kalite Modları", "items": [{ "q": "Kalite seçenekleri nelerdir?", "a": "Hızlı (Beam 1), Dengeli (Beam 2), Doğru (Beam 4) ve Ultra (Beam 8)." }] },
-        { "category": "4. Tarayıcı ve Sistem Diktesi", "items": [{ "q": "Tarayıcıya doğrudan nasıl yazdırılır?", "a": "Windows'ta Ctrl+Shift+Space, tarayıcıda Alt+Shift+M veya Android'de Minab Sesli Klavyesi kullanın." }] },
-        { "category": "5. Güncellemeler ve Hata Günlüğü", "items": [{ "q": "Günlük dosyası nasıl alınır?", "a": "Hata Günlüğü sekmesinden .log dosyasını tek tıkla indirebilirsiniz." }] }
-      ]
+        {
+          "category": "1. Başlangıç ve Gizlilik",
+          "items": [
+            {
+              "q": "Uygulama tamamen çevrimdışı mı?",
+              "a": "Evet. Dil paketi indirildikten sonra tüm ses işleme cihazınızda CPU üzerinde yapılır."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modeller ve Diller",
+          "items": [
+            {
+              "q": "Hangi diller destekleniyor?",
+              "a": "75 dili kapsayan tüm 38 resmi tinyasr modeli indirilebilir ve silinebilir."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Kalite Modları",
+          "items": [
+            {
+              "q": "Kalite seçenekleri nelerdir?",
+              "a": "Hızlı (Beam 1), Dengeli (Beam 2), Doğru (Beam 4) ve Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Tarayıcı ve Sistem Diktesi",
+          "items": [
+            {
+              "q": "Tarayıcıya doğrudan nasıl yazdırılır?",
+              "a": "Windows'ta Ctrl+Shift+Space, tarayıcıda Alt+Shift+M veya Android'de Minab Sesli Klavyesi kullanın."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Güncellemeler ve Hata Günlüğü",
+          "items": [
+            {
+              "q": "Günlük dosyası nasıl alınır?",
+              "a": "Hata Günlüğü sekmesinden .log dosyasını tek tıkla indirebilirsiniz."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "TR"
     },
     {
-      "code": "az", "flag": "🇦🇿", "name": "Azərbaycanca", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% Oflayn Nitqdən Mətnə", "nav_live": "Canlı", "nav_file": "Fayl", "nav_history": "Tarixçə", "nav_models": "Modellər", "nav_theme": "Görünüş", "nav_bugs": "Xəta Jurnalı", "nav_faq": "FAQ", "nav_about": "Haqqında", "btn_start_mic": "Başla", "btn_stop_mic": "Dayandır", "btn_download": "Yüklə", "btn_delete": "Sil", "btn_check_update": "Yeniləmələri yoxla" },
+      "code": "az",
+      "flag": "🇦🇿",
+      "name": "Azərbaycanca",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% Oflayn Nitqdən Mətnə",
+        "nav_live": "Canlı",
+        "nav_file": "Fayl",
+        "nav_history": "Tarixçə",
+        "nav_models": "Modellər",
+        "nav_theme": "Görünüş",
+        "nav_bugs": "Xəta Jurnalı",
+        "nav_faq": "FAQ",
+        "nav_about": "Haqqında",
+        "btn_start_mic": "Başla",
+        "btn_stop_mic": "Dayandır",
+        "btn_download": "Yüklə",
+        "btn_delete": "Sil",
+        "btn_check_update": "Yeniləmələri yoxla",
+        "nav_appearance": "Görünüş",
+        "nav_settings": "Ayarlar",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hibrid",
+        "mode_hold": "Bas-Danış",
+        "mode_toggle": "Keçid",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Əlavə et",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Başlanğıc və Məxfilik", "items": [{ "q": "Tətbiq internetsiz işləyir?", "a": "Bəli, model yükləndikdən sonra bütün tanıma cihazda yerli olaraq işləyir." }] },
-        { "category": "2. Modellər", "items": [{ "q": "Azərbaycan dili dəstəklənir?", "a": "Bəli, tr-az modeli Azərbaycan və Türk dillərini dəstəkləyir." }] },
-        { "category": "3. Keyfiyyət rejimləri", "items": [{ "q": "Hansı keyfiyyət rejimləri var?", "a": "Sürətli (Beam 1), Balanslı (Beam 2), Dəqiq (Beam 4) və Ultra (Beam 8)." }] },
-        { "category": "4. Diktə və Səs", "items": [{ "q": "Brauzerə birbaşa yazmaq olur?", "a": "Windows-da Ctrl+Shift+Space, brauzerdə Alt+Shift+M düyməsini sıxın." }] },
-        { "category": "5. Yeniləmələr", "items": [{ "q": "Xəta jurnalını necə yükləmək olar?", "a": "Xəta Jurnalı bölməsindən .log faylını yükləyə bilərsiniz." }] }
-      ]
+        {
+          "category": "1. Başlanğıc və Məxfilik",
+          "items": [
+            {
+              "q": "Tətbiq internetsiz işləyir?",
+              "a": "Bəli, model yükləndikdən sonra bütün tanıma cihazda yerli olaraq işləyir."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modellər",
+          "items": [
+            {
+              "q": "Azərbaycan dili dəstəklənir?",
+              "a": "Bəli, tr-az modeli Azərbaycan və Türk dillərini dəstəkləyir."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Keyfiyyət rejimləri",
+          "items": [
+            {
+              "q": "Hansı keyfiyyət rejimləri var?",
+              "a": "Sürətli (Beam 1), Balanslı (Beam 2), Dəqiq (Beam 4) və Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Diktə və Səs",
+          "items": [
+            {
+              "q": "Brauzerə birbaşa yazmaq olur?",
+              "a": "Windows-da Ctrl+Shift+Space, brauzerdə Alt+Shift+M düyməsini sıxın."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Yeniləmələr",
+          "items": [
+            {
+              "q": "Xəta jurnalını necə yükləmək olar?",
+              "a": "Xəta Jurnalı bölməsindən .log faylını yükləyə bilərsiniz."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "AZ"
     },
     {
-      "code": "ku", "flag": "🇮🇶", "name": "کوردی", "dir": "rtl", "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
-      "strings": { "subtitle": "گۆڕینی دەنگ بۆ نووسین بەبێ ئینتەرنێت", "nav_live": "ستۆدیۆی زیندوو", "nav_file": "فایل", "nav_history": "مێژوو", "nav_models": "مۆدێلەکان", "nav_theme": "ڕووکار و زمان", "nav_bugs": "تۆماری هەڵە", "nav_faq": "پرسیارە باوەکان", "nav_about": "دەربارە", "btn_start_mic": "دەستپێکردن", "btn_stop_mic": "وەستان", "btn_download": "داگرتن", "btn_delete": "سڕینەوە", "btn_check_update": "پشکنینی نوێکردنەوە" },
+      "code": "ku",
+      "flag": "🇮🇶",
+      "name": "کوردی",
+      "dir": "rtl",
+      "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
+      "strings": {
+        "subtitle": "گۆڕینی دەنگ بۆ نووسین بەبێ ئینتەرنێت",
+        "nav_live": "ستۆدیۆی زیندوو",
+        "nav_file": "فایل",
+        "nav_history": "مێژوو",
+        "nav_models": "مۆدێلەکان",
+        "nav_theme": "ڕووکار و زمان",
+        "nav_bugs": "تۆماری هەڵە",
+        "nav_faq": "پرسیارە باوەکان",
+        "nav_about": "دەربارە",
+        "btn_start_mic": "دەستپێکردن",
+        "btn_stop_mic": "وەستان",
+        "btn_download": "داگرتن",
+        "btn_delete": "سڕینەوە",
+        "btn_check_update": "پشکنینی نوێکردنەوە",
+        "nav_appearance": "ڕووکار",
+        "nav_settings": "ڕێکخستنەکان",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "تێکەڵ",
+        "mode_hold": "ڕاگرتن",
+        "mode_toggle": "گۆڕین",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "زیادکردن",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "١. دەستپێک و تایبەتمەندی", "items": [{ "q": "ئایا بەبێ ئینتەرنێت کاردەکات؟", "a": "بەڵێ، دوای داگرتنی مۆدێل، هەموو پرۆسەکە لەسەر ئامێرەکەت جێبەجێ دەبێت." }] },
-        { "category": "٢. مۆدێلەکان و زمانەکان", "items": [{ "q": "زمانی کوردی هەیە؟", "a": "بەڵێ، مۆدێلی ku هەردوو شێوەزاری سۆرانی و کرمانجی دەناسێتەوە." }] },
-        { "category": "٣. ئاستەکانی کوالێتی", "items": [{ "q": "جیاوازی کوالێتی چییە؟", "a": "خێرا (Beam 1)، هاوسەنگ (Beam 2)، ورد (Beam 4)، و زۆر ورد (Beam 8)." }] },
-        { "category": "٤. نووسین لە وێبگەڕ", "items": [{ "q": "چۆن ڕاستەوخۆ لە وێبگەڕ بنووسم؟", "a": "لە ویندۆز Ctrl+Shift+Space و لە وێبگەڕ Alt+Shift+M بەکاربهێنە." }] },
-        { "category": "٥. نوێکردنەوە و هەڵەکان", "items": [{ "q": "چۆن فایلە تۆمارکراوەکان داگرم؟", "a": "لە بەشی تۆماری هەڵە دەتوانیت فایلی .log دابگریت." }] }
-      ]
+        {
+          "category": "١. دەستپێک و تایبەتمەندی",
+          "items": [
+            {
+              "q": "ئایا بەبێ ئینتەرنێت کاردەکات؟",
+              "a": "بەڵێ، دوای داگرتنی مۆدێل، هەموو پرۆسەکە لەسەر ئامێرەکەت جێبەجێ دەبێت."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "٢. مۆدێلەکان و زمانەکان",
+          "items": [
+            {
+              "q": "زمانی کوردی هەیە؟",
+              "a": "بەڵێ، مۆدێلی ku هەردوو شێوەزاری سۆرانی و کرمانجی دەناسێتەوە."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "٣. ئاستەکانی کوالێتی",
+          "items": [
+            {
+              "q": "جیاوازی کوالێتی چییە؟",
+              "a": "خێرا (Beam 1)، هاوسەنگ (Beam 2)، ورد (Beam 4)، و زۆر ورد (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "٤. نووسین لە وێبگەڕ",
+          "items": [
+            {
+              "q": "چۆن ڕاستەوخۆ لە وێبگەڕ بنووسم؟",
+              "a": "لە ویندۆز Ctrl+Shift+Space و لە وێبگەڕ Alt+Shift+M بەکاربهێنە."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "٥. نوێکردنەوە و هەڵەکان",
+          "items": [
+            {
+              "q": "چۆن فایلە تۆمارکراوەکان داگرم؟",
+              "a": "لە بەشی تۆماری هەڵە دەتوانیت فایلی .log دابگریت."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "IQ"
     },
     {
-      "code": "de", "flag": "🇩🇪", "name": "Deutsch", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100 % Offline-Spracherkennung", "nav_live": "Live-Studio", "nav_file": "Datei", "nav_history": "Verlauf", "nav_models": "Modelle", "nav_theme": "Design & Sprache", "nav_bugs": "Fehlerprotokoll", "nav_faq": "FAQ", "nav_about": "Über & Updates", "btn_start_mic": "Starten", "btn_stop_mic": "Stopp", "btn_download": "Herunterladen", "btn_delete": "Löschen", "btn_check_update": "Nach Updates suchen" },
+      "code": "de",
+      "flag": "🇩🇪",
+      "name": "Deutsch",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100 % Offline-Spracherkennung",
+        "nav_live": "Live-Studio",
+        "nav_file": "Datei",
+        "nav_history": "Verlauf",
+        "nav_models": "Modelle",
+        "nav_theme": "Design & Sprache",
+        "nav_bugs": "Fehlerprotokoll",
+        "nav_faq": "FAQ",
+        "nav_about": "Über & Updates",
+        "btn_start_mic": "Starten",
+        "btn_stop_mic": "Stopp",
+        "btn_download": "Herunterladen",
+        "btn_delete": "Löschen",
+        "btn_check_update": "Nach Updates suchen",
+        "nav_appearance": "Erscheinungsbild",
+        "nav_settings": "Einstellungen",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybrid",
+        "mode_hold": "Halten (PTT)",
+        "mode_toggle": "Umschalten",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Hinzufügen",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Start & Datenschutz", "items": [{ "q": "Läuft alles komplett offline?", "a": "Ja. Nach dem einmaligen Herunterladen eines Modells verlässt kein Audio Ihr Gerät." }] },
-        { "category": "2. Modelle & Sprachen", "items": [{ "q": "Welche Modelle gibt es?", "a": "Alle 38 tinyasr-Modelle für 75 Sprachen stehen bereit." }] },
-        { "category": "3. Qualitätsstufen", "items": [{ "q": "Welche Qualitätsstufen gibt es?", "a": "Schnell (Beam 1), Ausgewogen (Beam 2), Präzise (Beam 4) und Ultra (Beam 8)." }] },
-        { "category": "4. Diktat in Browser & Apps", "items": [{ "q": "Wie diktiere ich in andere Apps?", "a": "Mit Ctrl+Shift+Space unter Windows, Alt+Shift+M im Browser oder der Minab-Sprachtastatur unter Android." }] },
-        { "category": "5. Updates & Logs", "items": [{ "q": "Wo finde ich Fehlerprotokolle?", "a": "Im Bereich Fehlerprotokoll können Sie das vollständige .log herunterladen." }] }
-      ]
+        {
+          "category": "1. Start & Datenschutz",
+          "items": [
+            {
+              "q": "Läuft alles komplett offline?",
+              "a": "Ja. Nach dem einmaligen Herunterladen eines Modells verlässt kein Audio Ihr Gerät."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modelle & Sprachen",
+          "items": [
+            {
+              "q": "Welche Modelle gibt es?",
+              "a": "Alle 38 tinyasr-Modelle für 75 Sprachen stehen bereit."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Qualitätsstufen",
+          "items": [
+            {
+              "q": "Welche Qualitätsstufen gibt es?",
+              "a": "Schnell (Beam 1), Ausgewogen (Beam 2), Präzise (Beam 4) und Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Diktat in Browser & Apps",
+          "items": [
+            {
+              "q": "Wie diktiere ich in andere Apps?",
+              "a": "Mit Ctrl+Shift+Space unter Windows, Alt+Shift+M im Browser oder der Minab-Sprachtastatur unter Android."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Updates & Logs",
+          "items": [
+            {
+              "q": "Wo finde ich Fehlerprotokolle?",
+              "a": "Im Bereich Fehlerprotokoll können Sie das vollständige .log herunterladen."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "DE"
     },
     {
-      "code": "fr", "flag": "🇫🇷", "name": "Français", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Transcription vocale 100 % hors ligne", "nav_live": "Direct", "nav_file": "Fichier", "nav_history": "Historique", "nav_models": "Modèles", "nav_theme": "Apparence & Langue", "nav_bugs": "Journal d'erreurs", "nav_faq": "FAQ", "nav_about": "À propos", "btn_start_mic": "Démarrer", "btn_stop_mic": "Arrêter", "btn_download": "Télécharger", "btn_delete": "Supprimer", "btn_check_update": "Vérifier les mises à jour" },
+      "code": "fr",
+      "flag": "🇫🇷",
+      "name": "Français",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Transcription vocale 100 % hors ligne",
+        "nav_live": "Direct",
+        "nav_file": "Fichier",
+        "nav_history": "Historique",
+        "nav_models": "Modèles",
+        "nav_theme": "Apparence & Langue",
+        "nav_bugs": "Journal d'erreurs",
+        "nav_faq": "FAQ",
+        "nav_about": "À propos",
+        "btn_start_mic": "Démarrer",
+        "btn_stop_mic": "Arrêter",
+        "btn_download": "Télécharger",
+        "btn_delete": "Supprimer",
+        "btn_check_update": "Vérifier les mises à jour",
+        "nav_appearance": "Apparence",
+        "nav_settings": "Paramètres",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybride",
+        "mode_hold": "Maintenir",
+        "mode_toggle": "Basculer",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Ajouter",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Démarrage et confidentialité", "items": [{ "q": "Est-ce vraiment 100 % hors ligne ?", "a": "Oui, toute la reconnaissance s'exécute localement sur votre processeur." }] },
-        { "category": "2. Modèles et langues", "items": [{ "q": "Combien de langues sont prises en charge ?", "a": "Les 38 packs officiels couvrant 75 langues sont inclus." }] },
-        { "category": "3. Qualité et édition", "items": [{ "q": "Quels modes de qualité existent ?", "a": "Rapide (Beam 1), Équilibré (Beam 2), Précis (Beam 4) et Ultra (Beam 8)." }] },
-        { "category": "4. Dictée globale", "items": [{ "q": "Comment dicter dans le navigateur ?", "a": "Utilisez Ctrl+Shift+Space sous Windows, Alt+Shift+M dans le navigateur ou le clavier vocal Android." }] },
-        { "category": "5. Mises à jour et journaux", "items": [{ "q": "Comment exporter les journaux ?", "a": "Téléchargez le fichier .log depuis l'onglet Journal d'erreurs." }] }
-      ]
+        {
+          "category": "1. Démarrage et confidentialité",
+          "items": [
+            {
+              "q": "Est-ce vraiment 100 % hors ligne ?",
+              "a": "Oui, toute la reconnaissance s'exécute localement sur votre processeur."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modèles et langues",
+          "items": [
+            {
+              "q": "Combien de langues sont prises en charge ?",
+              "a": "Les 38 packs officiels couvrant 75 langues sont inclus."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Qualité et édition",
+          "items": [
+            {
+              "q": "Quels modes de qualité existent ?",
+              "a": "Rapide (Beam 1), Équilibré (Beam 2), Précis (Beam 4) et Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Dictée globale",
+          "items": [
+            {
+              "q": "Comment dicter dans le navigateur ?",
+              "a": "Utilisez Ctrl+Shift+Space sous Windows, Alt+Shift+M dans le navigateur ou le clavier vocal Android."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Mises à jour et journaux",
+          "items": [
+            {
+              "q": "Comment exporter les journaux ?",
+              "a": "Téléchargez le fichier .log depuis l'onglet Journal d'erreurs."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "FR"
     },
     {
-      "code": "es", "flag": "🇪🇸", "name": "Español", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Transcripción de voz 100 % sin conexión", "nav_live": "En vivo", "nav_file": "Archivo", "nav_history": "Historial", "nav_models": "Modelos", "nav_theme": "Tema e idioma", "nav_bugs": "Registro de errores", "nav_faq": "Preguntas frecuentes", "nav_about": "Acerca de", "btn_start_mic": "Iniciar", "btn_stop_mic": "Detener", "btn_download": "Descargar", "btn_delete": "Eliminar", "btn_check_update": "Buscar actualizaciones" },
+      "code": "es",
+      "flag": "🇪🇸",
+      "name": "Español",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Transcripción de voz 100 % sin conexión",
+        "nav_live": "En vivo",
+        "nav_file": "Archivo",
+        "nav_history": "Historial",
+        "nav_models": "Modelos",
+        "nav_theme": "Tema e idioma",
+        "nav_bugs": "Registro de errores",
+        "nav_faq": "Preguntas frecuentes",
+        "nav_about": "Acerca de",
+        "btn_start_mic": "Iniciar",
+        "btn_stop_mic": "Detener",
+        "btn_download": "Descargar",
+        "btn_delete": "Eliminar",
+        "btn_check_update": "Buscar actualizaciones",
+        "nav_appearance": "Apariencia",
+        "nav_settings": "Ajustes",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Híbrido",
+        "mode_hold": "Mantener",
+        "mode_toggle": "Alternar",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Añadir",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Inicio y privacidad", "items": [{ "q": "¿Funciona 100 % sin conexión?", "a": "Sí, todo el reconocimiento se ejecuta localmente en tu dispositivo." }] },
-        { "category": "2. Modelos e idiomas", "items": [{ "q": "¿Qué idiomas están incluidos?", "a": "Los 38 paquetes oficiales con 75 idiomas están disponibles para descargar o eliminar." }] },
-        { "category": "3. Modos de calidad", "items": [{ "q": "¿Qué calidades hay?", "a": "Rápido (Beam 1), Equilibrado (Beam 2), Preciso (Beam 4) y Ultra (Beam 8)." }] },
-        { "category": "4. Dictado en apps", "items": [{ "q": "¿Cómo dictar en el navegador?", "a": "Usa Ctrl+Shift+Space en Windows, Alt+Shift+M en el navegador o el teclado de voz en Android." }] },
-        { "category": "5. Actualizaciones y registros", "items": [{ "q": "¿Cómo descargo el registro de errores?", "a": "Desde la pestaña Registro de errores con el botón Descargar .log." }] }
-      ]
+        {
+          "category": "1. Inicio y privacidad",
+          "items": [
+            {
+              "q": "¿Funciona 100 % sin conexión?",
+              "a": "Sí, todo el reconocimiento se ejecuta localmente en tu dispositivo."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modelos e idiomas",
+          "items": [
+            {
+              "q": "¿Qué idiomas están incluidos?",
+              "a": "Los 38 paquetes oficiales con 75 idiomas están disponibles para descargar o eliminar."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Modos de calidad",
+          "items": [
+            {
+              "q": "¿Qué calidades hay?",
+              "a": "Rápido (Beam 1), Equilibrado (Beam 2), Preciso (Beam 4) y Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Dictado en apps",
+          "items": [
+            {
+              "q": "¿Cómo dictar en el navegador?",
+              "a": "Usa Ctrl+Shift+Space en Windows, Alt+Shift+M en el navegador o el teclado de voz en Android."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Actualizaciones y registros",
+          "items": [
+            {
+              "q": "¿Cómo descargo el registro de errores?",
+              "a": "Desde la pestaña Registro de errores con el botón Descargar .log."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "ES"
     },
     {
-      "code": "it", "flag": "🇮🇹", "name": "Italiano", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Trascrizione vocale 100% offline", "nav_live": "Dal vivo", "nav_file": "File", "nav_history": "Cronologia", "nav_models": "Modelli", "nav_theme": "Aspetto e lingua", "nav_bugs": "Registro errori", "nav_faq": "FAQ", "nav_about": "Informazioni", "btn_start_mic": "Avvia", "btn_stop_mic": "Ferma", "btn_download": "Scarica", "btn_delete": "Elimina", "btn_check_update": "Controlla aggiornamenti" },
+      "code": "it",
+      "flag": "🇮🇹",
+      "name": "Italiano",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Trascrizione vocale 100% offline",
+        "nav_live": "Dal vivo",
+        "nav_file": "File",
+        "nav_history": "Cronologia",
+        "nav_models": "Modelli",
+        "nav_theme": "Aspetto e lingua",
+        "nav_bugs": "Registro errori",
+        "nav_faq": "FAQ",
+        "nav_about": "Informazioni",
+        "btn_start_mic": "Avvia",
+        "btn_stop_mic": "Ferma",
+        "btn_download": "Scarica",
+        "btn_delete": "Elimina",
+        "btn_check_update": "Controlla aggiornamenti",
+        "nav_appearance": "Aspetto",
+        "nav_settings": "Impostazioni",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Ibrido",
+        "mode_hold": "Premi e parla",
+        "mode_toggle": "Attiva/Disattiva",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Aggiungi",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Privacy", "items": [{ "q": "Funziona davvero offline?", "a": "Sì, nessun audio lascia il tuo dispositivo." }] },
-        { "category": "2. Modelli", "items": [{ "q": "Quante lingue ci sono?", "a": "Tutti i 38 pacchetti per 75 lingue." }] },
-        { "category": "3. Qualità", "items": [{ "q": "Quali modalità di qualità ci sono?", "a": "Veloce (Beam 1), Bilanciata (Beam 2), Accurata (Beam 4), Ultra (Beam 8)." }] },
-        { "category": "4. Dettatura", "items": [{ "q": "Come dettare nel browser?", "a": "Usa Ctrl+Shift+Space su Windows o Alt+Shift+M nel browser." }] },
-        { "category": "5. Log", "items": [{ "q": "Dove scarico il log?", "a": "Nella scheda Registro errori." }] }
-      ]
+        {
+          "category": "1. Privacy",
+          "items": [
+            {
+              "q": "Funziona davvero offline?",
+              "a": "Sì, nessun audio lascia il tuo dispositivo."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modelli",
+          "items": [
+            {
+              "q": "Quante lingue ci sono?",
+              "a": "Tutti i 38 pacchetti per 75 lingue."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Qualità",
+          "items": [
+            {
+              "q": "Quali modalità di qualità ci sono?",
+              "a": "Veloce (Beam 1), Bilanciata (Beam 2), Accurata (Beam 4), Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Dettatura",
+          "items": [
+            {
+              "q": "Come dettare nel browser?",
+              "a": "Usa Ctrl+Shift+Space su Windows o Alt+Shift+M nel browser."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Log",
+          "items": [
+            {
+              "q": "Dove scarico il log?",
+              "a": "Nella scheda Registro errori."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "IT"
     },
     {
-      "code": "pt", "flag": "🇵🇹", "name": "Português", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Transcrição de voz 100% offline", "nav_live": "Ao vivo", "nav_file": "Arquivo", "nav_history": "Histórico", "nav_models": "Modelos", "nav_theme": "Aparência e idioma", "nav_bugs": "Registro de erros", "nav_faq": "FAQ", "nav_about": "Sobre", "btn_start_mic": "Iniciar", "btn_stop_mic": "Parar", "btn_download": "Baixar", "btn_delete": "Excluir", "btn_check_update": "Verificar atualizações" },
+      "code": "pt",
+      "flag": "🇵🇹",
+      "name": "Português",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Transcrição de voz 100% offline",
+        "nav_live": "Ao vivo",
+        "nav_file": "Arquivo",
+        "nav_history": "Histórico",
+        "nav_models": "Modelos",
+        "nav_theme": "Aparência e idioma",
+        "nav_bugs": "Registro de erros",
+        "nav_faq": "FAQ",
+        "nav_about": "Sobre",
+        "btn_start_mic": "Iniciar",
+        "btn_stop_mic": "Parar",
+        "btn_download": "Baixar",
+        "btn_delete": "Excluir",
+        "btn_check_update": "Verificar atualizações",
+        "nav_appearance": "Aparência",
+        "nav_settings": "Configurações",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Híbrido",
+        "mode_hold": "Segurar",
+        "mode_toggle": "Alternar",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Adicionar",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Privacidade", "items": [{ "q": "É 100% offline?", "a": "Sim, todo o processamento ocorre localmente na CPU." }] },
-        { "category": "2. Modelos", "items": [{ "q": "Quantos idiomas?", "a": "Todos os 38 pacotes cobrindo 75 idiomas." }] },
-        { "category": "3. Qualidade", "items": [{ "q": "Quais modos existem?", "a": "Rápido (Beam 1), Equilibrado (Beam 2), Preciso (Beam 4) e Ultra (Beam 8)." }] },
-        { "category": "4. Ditado", "items": [{ "q": "Como ditar no navegador?", "a": "Use Ctrl+Shift+Space no Windows ou Alt+Shift+M no navegador." }] },
-        { "category": "5. Atualizações", "items": [{ "q": "Como baixar o log?", "a": "Na aba Registro de erros." }] }
-      ]
+        {
+          "category": "1. Privacidade",
+          "items": [
+            {
+              "q": "É 100% offline?",
+              "a": "Sim, todo o processamento ocorre localmente na CPU."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modelos",
+          "items": [
+            {
+              "q": "Quantos idiomas?",
+              "a": "Todos os 38 pacotes cobrindo 75 idiomas."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Qualidade",
+          "items": [
+            {
+              "q": "Quais modos existem?",
+              "a": "Rápido (Beam 1), Equilibrado (Beam 2), Preciso (Beam 4) e Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Ditado",
+          "items": [
+            {
+              "q": "Como ditar no navegador?",
+              "a": "Use Ctrl+Shift+Space no Windows ou Alt+Shift+M no navegador."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Atualizações",
+          "items": [
+            {
+              "q": "Como baixar o log?",
+              "a": "Na aba Registro de erros."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "PT"
     },
     {
-      "code": "ru", "flag": "🇷🇺", "name": "Русский", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Полностью офлайн распознавание речи", "nav_live": "Микрофон", "nav_file": "Файлы", "nav_history": "История", "nav_models": "Модели", "nav_theme": "Тема и язык", "nav_bugs": "Журнал ошибок", "nav_faq": "Частые вопросы", "nav_about": "О программе", "btn_start_mic": "Начать", "btn_stop_mic": "Стоп", "btn_download": "Скачать", "btn_delete": "Удалить", "btn_check_update": "Проверить обновления" },
+      "code": "ru",
+      "flag": "🇷🇺",
+      "name": "Русский",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Полностью офлайн распознавание речи",
+        "nav_live": "Микрофон",
+        "nav_file": "Файлы",
+        "nav_history": "История",
+        "nav_models": "Модели",
+        "nav_theme": "Тема и язык",
+        "nav_bugs": "Журнал ошибок",
+        "nav_faq": "Частые вопросы",
+        "nav_about": "О программе",
+        "btn_start_mic": "Начать",
+        "btn_stop_mic": "Стоп",
+        "btn_download": "Скачать",
+        "btn_delete": "Удалить",
+        "btn_check_update": "Проверить обновления",
+        "nav_appearance": "Внешний вид",
+        "nav_settings": "Настройки",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Гибрид",
+        "mode_hold": "Удерживать",
+        "mode_toggle": "Переключатель",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Добавить",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Начало и приватность", "items": [{ "q": "Работает ли без интернета?", "a": "Да, после загрузки модели вся обработка идёт локально на вашем устройстве." }] },
-        { "category": "2. Модели", "items": [{ "q": "Какие языки поддерживаются?", "a": "Доступны все 38 официальных пакетов (75 языков)." }] },
-        { "category": "3. Качество", "items": [{ "q": "Какие есть режимы качества?", "a": "Быстрый (Beam 1), Сбалансированный (Beam 2), Точный (Beam 4) и Ультра (Beam 8)." }] },
-        { "category": "4. Диктовка", "items": [{ "q": "Как диктовать прямо в браузер?", "a": "Нажмите Ctrl+Shift+Space в Windows или Alt+Shift+M в расширении браузера." }] },
-        { "category": "5. Обновления и логи", "items": [{ "q": "Где скачать лог ошибок?", "a": "Во вкладке Журнал ошибок нажмите кнопку скачивания .log." }] }
-      ]
+        {
+          "category": "1. Начало и приватность",
+          "items": [
+            {
+              "q": "Работает ли без интернета?",
+              "a": "Да, после загрузки модели вся обработка идёт локально на вашем устройстве."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Модели",
+          "items": [
+            {
+              "q": "Какие языки поддерживаются?",
+              "a": "Доступны все 38 официальных пакетов (75 языков)."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Качество",
+          "items": [
+            {
+              "q": "Какие есть режимы качества?",
+              "a": "Быстрый (Beam 1), Сбалансированный (Beam 2), Точный (Beam 4) и Ультра (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Диктовка",
+          "items": [
+            {
+              "q": "Как диктовать прямо в браузер?",
+              "a": "Нажмите Ctrl+Shift+Space в Windows или Alt+Shift+M в расширении браузера."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Обновления и логи",
+          "items": [
+            {
+              "q": "Где скачать лог ошибок?",
+              "a": "Во вкладке Журнал ошибок нажмите кнопку скачивания .log."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "RU"
     },
     {
-      "code": "uk", "flag": "🇺🇦", "name": "Українська", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% офлайн розпізнавання мовлення", "nav_live": "Наживо", "nav_file": "Файли", "nav_history": "Історія", "nav_models": "Моделі", "nav_theme": "Вигляд і мова", "nav_bugs": "Журнал помилок", "nav_faq": "FAQ", "nav_about": "Про програму", "btn_start_mic": "Почати", "btn_stop_mic": "Зупинити", "btn_download": "Завантажити", "btn_delete": "Видалити", "btn_check_update": "Перевірити оновлення" },
+      "code": "uk",
+      "flag": "🇺🇦",
+      "name": "Українська",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% офлайн розпізнавання мовлення",
+        "nav_live": "Наживо",
+        "nav_file": "Файли",
+        "nav_history": "Історія",
+        "nav_models": "Моделі",
+        "nav_theme": "Вигляд і мова",
+        "nav_bugs": "Журнал помилок",
+        "nav_faq": "FAQ",
+        "nav_about": "Про програму",
+        "btn_start_mic": "Почати",
+        "btn_stop_mic": "Зупинити",
+        "btn_download": "Завантажити",
+        "btn_delete": "Видалити",
+        "btn_check_update": "Перевірити оновлення",
+        "nav_appearance": "Вигляд",
+        "nav_settings": "Налаштування",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Гібрид",
+        "mode_hold": "Утримувати",
+        "mode_toggle": "Перемикач",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Додати",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Приватність", "items": [{ "q": "Чи працює офлайн?", "a": "Так, все розпізнавання відбувається локально." }] },
-        { "category": "2. Моделі", "items": [{ "q": "Скільки мов доступно?", "a": "Усі 38 пакетів (75 мов)." }] },
-        { "category": "3. Якість", "items": [{ "q": "Які режими якості доступні?", "a": "Швидкий (Beam 1), Збалансований (Beam 2), Точний (Beam 4), Ультра (Beam 8)." }] },
-        { "category": "4. Диктування", "items": [{ "q": "Як диктувати в браузері?", "a": "Ctrl+Shift+Space у Windows або Alt+Shift+M у розширенні." }] },
-        { "category": "5. Журнал", "items": [{ "q": "Як завантажити журнал?", "a": "У вкладці Журнал помилок." }] }
-      ]
+        {
+          "category": "1. Приватність",
+          "items": [
+            {
+              "q": "Чи працює офлайн?",
+              "a": "Так, все розпізнавання відбувається локально."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Моделі",
+          "items": [
+            {
+              "q": "Скільки мов доступно?",
+              "a": "Усі 38 пакетів (75 мов)."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Якість",
+          "items": [
+            {
+              "q": "Які режими якості доступні?",
+              "a": "Швидкий (Beam 1), Збалансований (Beam 2), Точний (Beam 4), Ультра (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Диктування",
+          "items": [
+            {
+              "q": "Як диктувати в браузері?",
+              "a": "Ctrl+Shift+Space у Windows або Alt+Shift+M у розширенні."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Журнал",
+          "items": [
+            {
+              "q": "Як завантажити журнал?",
+              "a": "У вкладці Журнал помилок."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "UA"
     },
     {
-      "code": "zh", "flag": "🇨🇳", "name": "中文", "dir": "ltr", "font": "\"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
-      "strings": { "subtitle": "100% 离线语音转文字", "nav_live": "实时听写", "nav_file": "音频文件", "nav_history": "历史记录", "nav_models": "模型管理", "nav_theme": "外观与语言", "nav_bugs": "错误日志", "nav_faq": "常见问题", "nav_about": "关于与更新", "btn_start_mic": "开始录音", "btn_stop_mic": "停止", "btn_download": "下载", "btn_delete": "删除", "btn_check_update": "检查更新" },
+      "code": "zh",
+      "flag": "🇨🇳",
+      "name": "中文",
+      "dir": "ltr",
+      "font": "\"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+      "strings": {
+        "subtitle": "100% 离线语音转文字",
+        "nav_live": "实时听写",
+        "nav_file": "音频文件",
+        "nav_history": "历史记录",
+        "nav_models": "模型管理",
+        "nav_theme": "外观与语言",
+        "nav_bugs": "错误日志",
+        "nav_faq": "常见问题",
+        "nav_about": "关于与更新",
+        "btn_start_mic": "开始录音",
+        "btn_stop_mic": "停止",
+        "btn_download": "下载",
+        "btn_delete": "删除",
+        "btn_check_update": "检查更新",
+        "nav_appearance": "外观",
+        "nav_settings": "设置",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "混合模式",
+        "mode_hold": "按住说话",
+        "mode_toggle": "切换开关",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "添加",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. 隐私与离线", "items": [{ "q": "是否完全离线运行？", "a": "是的，下载语言模型后，所有语音识别均在本地 CPU 完成。" }] },
-        { "category": "2. 模型与语言", "items": [{ "q": "支持哪些语言？", "a": "包含 38 个官方模型包，覆盖 75 种语言（含普通话和粤语）。" }] },
-        { "category": "3. 识别质量", "items": [{ "q": "有哪些质量模式？", "a": "快速 (Beam 1)、均衡 (Beam 2)、精准 (Beam 4) 和超清 (Beam 8)。" }] },
-        { "category": "4. 跨应用听写", "items": [{ "q": "如何在浏览器中直接语音输入？", "a": "在 Windows 按 Ctrl+Shift+Space，在浏览器扩展按 Alt+Shift+M。" }] },
-        { "category": "5. 更新与日志", "items": [{ "q": "如何导出错误日志？", "a": "在错误日志页面点击下载 .log 文件即可。" }] }
-      ]
+        {
+          "category": "1. 隐私与离线",
+          "items": [
+            {
+              "q": "是否完全离线运行？",
+              "a": "是的，下载语言模型后，所有语音识别均在本地 CPU 完成。"
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. 模型与语言",
+          "items": [
+            {
+              "q": "支持哪些语言？",
+              "a": "包含 38 个官方模型包，覆盖 75 种语言（含普通话和粤语）。"
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. 识别质量",
+          "items": [
+            {
+              "q": "有哪些质量模式？",
+              "a": "快速 (Beam 1)、均衡 (Beam 2)、精准 (Beam 4) 和超清 (Beam 8)。"
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. 跨应用听写",
+          "items": [
+            {
+              "q": "如何在浏览器中直接语音输入？",
+              "a": "在 Windows 按 Ctrl+Shift+Space，在浏览器扩展按 Alt+Shift+M。"
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. 更新与日志",
+          "items": [
+            {
+              "q": "如何导出错误日志？",
+              "a": "在错误日志页面点击下载 .log 文件即可。"
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "CN"
     },
     {
-      "code": "ja", "flag": "🇯🇵", "name": "日本語", "dir": "ltr", "font": "\"Noto Sans JP\", \"Yu Gothic UI\", sans-serif",
-      "strings": { "subtitle": "100% オフライン音声文字起こし", "nav_live": "ライブ", "nav_file": "ファイル", "nav_history": "履歴", "nav_models": "モデル", "nav_theme": "外観と言語", "nav_bugs": "エラーログ", "nav_faq": "よくある質問", "nav_about": "情報・更新", "btn_start_mic": "録音開始", "btn_stop_mic": "停止", "btn_download": "ダウンロード", "btn_delete": "削除", "btn_check_update": "アップデート確認" },
+      "code": "ja",
+      "flag": "🇯🇵",
+      "name": "日本語",
+      "dir": "ltr",
+      "font": "\"Noto Sans JP\", \"Yu Gothic UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% オフライン音声文字起こし",
+        "nav_live": "ライブ",
+        "nav_file": "ファイル",
+        "nav_history": "履歴",
+        "nav_models": "モデル",
+        "nav_theme": "外観と言語",
+        "nav_bugs": "エラーログ",
+        "nav_faq": "よくある質問",
+        "nav_about": "情報・更新",
+        "btn_start_mic": "録音開始",
+        "btn_stop_mic": "停止",
+        "btn_download": "ダウンロード",
+        "btn_delete": "削除",
+        "btn_check_update": "アップデート確認",
+        "nav_appearance": "外観",
+        "nav_settings": "設定",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "ハイブリッド",
+        "mode_hold": "長押し (PTT)",
+        "mode_toggle": "トグル",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "追加",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. プライバシー", "items": [{ "q": "完全にオフラインですか？", "a": "はい、音声データは一切外部へ送信されません。" }] },
-        { "category": "2. モデル", "items": [{ "q": "日本語モデルはありますか？", "a": "はい、75言語をカバーする38個の公式モデルに対応しています。" }] },
-        { "category": "3. 品質モード", "items": [{ "q": "品質の違いは？", "a": "高速 (Beam 1)、バランス (Beam 2)、高精度 (Beam 4)、最高精度 (Beam 8) から選べます。" }] },
-        { "category": "4. ブラウザ入力", "items": [{ "q": "ブラウザに直接入力できますか？", "a": "Windowsでは Ctrl+Shift+Space、拡張機能では Alt+Shift+M を使用します。" }] },
-        { "category": "5. ログと更新", "items": [{ "q": "ログはどこで保存できますか？", "a": "エラーログ画面から .log をダウンロードできます。" }] }
-      ]
+        {
+          "category": "1. プライバシー",
+          "items": [
+            {
+              "q": "完全にオフラインですか？",
+              "a": "はい、音声データは一切外部へ送信されません。"
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. モデル",
+          "items": [
+            {
+              "q": "日本語モデルはありますか？",
+              "a": "はい、75言語をカバーする38個の公式モデルに対応しています。"
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. 品質モード",
+          "items": [
+            {
+              "q": "品質の違いは？",
+              "a": "高速 (Beam 1)、バランス (Beam 2)、高精度 (Beam 4)、最高精度 (Beam 8) から選べます。"
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. ブラウザ入力",
+          "items": [
+            {
+              "q": "ブラウザに直接入力できますか？",
+              "a": "Windowsでは Ctrl+Shift+Space、拡張機能では Alt+Shift+M を使用します。"
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. ログと更新",
+          "items": [
+            {
+              "q": "ログはどこで保存できますか？",
+              "a": "エラーログ画面から .log をダウンロードできます。"
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "JP"
     },
     {
-      "code": "ko", "flag": "🇰🇷", "name": "한국어", "dir": "ltr", "font": "\"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
-      "strings": { "subtitle": "100% 오프라인 음성 텍스트 변환", "nav_live": "실시간", "nav_file": "파일", "nav_history": "기록", "nav_models": "모델", "nav_theme": "테마 및 언어", "nav_bugs": "오류 로그", "nav_faq": "자주 묻는 질문", "nav_about": "정보 및 업데이트", "btn_start_mic": "녹음 시작", "btn_stop_mic": "중지", "btn_download": "다운로드", "btn_delete": "삭제", "btn_check_update": "업데이트 확인" },
+      "code": "ko",
+      "flag": "🇰🇷",
+      "name": "한국어",
+      "dir": "ltr",
+      "font": "\"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+      "strings": {
+        "subtitle": "100% 오프라인 음성 텍스트 변환",
+        "nav_live": "실시간",
+        "nav_file": "파일",
+        "nav_history": "기록",
+        "nav_models": "모델",
+        "nav_theme": "테마 및 언어",
+        "nav_bugs": "오류 로그",
+        "nav_faq": "자주 묻는 질문",
+        "nav_about": "정보 및 업데이트",
+        "btn_start_mic": "녹음 시작",
+        "btn_stop_mic": "중지",
+        "btn_download": "다운로드",
+        "btn_delete": "삭제",
+        "btn_check_update": "업데이트 확인",
+        "nav_appearance": "테마",
+        "nav_settings": "설정",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "하이브리드",
+        "mode_hold": "누르고 말하기",
+        "mode_toggle": "토글",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "추가",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. 오프라인 및 개인정보", "items": [{ "q": "인터넷 없이 작동하나요?", "a": "네, 모델 다운로드 후 모든 인식이 기기 내에서 처리됩니다." }] },
-        { "category": "2. 모델", "items": [{ "q": "한국어가 지원되나요?", "a": "네, 75개 언어를 지원하는 38개 공식 모델이 모두 포함되어 있습니다." }] },
-        { "category": "3. 품질 모드", "items": [{ "q": "품질 모드는 무엇인가요?", "a": "빠름(Beam 1), 균형(Beam 2), 정확(Beam 4), 최고(Beam 8)를 제공합니다." }] },
-        { "category": "4. 브라우저 받아쓰기", "items": [{ "q": "웹페이지에 바로 입력할 수 있나요?", "a": "Windows는 Ctrl+Shift+Space, 브라우저는 Alt+Shift+M을 사용하세요." }] },
-        { "category": "5. 로그 및 업데이트", "items": [{ "q": "오류 로그는 어떻게 저장하나요?", "a": "오류 로그 탭에서 .log 파일을 다운로드할 수 있습니다." }] }
-      ]
+        {
+          "category": "1. 오프라인 및 개인정보",
+          "items": [
+            {
+              "q": "인터넷 없이 작동하나요?",
+              "a": "네, 모델 다운로드 후 모든 인식이 기기 내에서 처리됩니다."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. 모델",
+          "items": [
+            {
+              "q": "한국어가 지원되나요?",
+              "a": "네, 75개 언어를 지원하는 38개 공식 모델이 모두 포함되어 있습니다."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. 품질 모드",
+          "items": [
+            {
+              "q": "품질 모드는 무엇인가요?",
+              "a": "빠름(Beam 1), 균형(Beam 2), 정확(Beam 4), 최고(Beam 8)를 제공합니다."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. 브라우저 받아쓰기",
+          "items": [
+            {
+              "q": "웹페이지에 바로 입력할 수 있나요?",
+              "a": "Windows는 Ctrl+Shift+Space, 브라우저는 Alt+Shift+M을 사용하세요."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. 로그 및 업데이트",
+          "items": [
+            {
+              "q": "오류 로그는 어떻게 저장하나요?",
+              "a": "오류 로그 탭에서 .log 파일을 다운로드할 수 있습니다."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "KR"
     },
     {
-      "code": "hi", "flag": "🇮🇳", "name": "हिन्दी", "dir": "ltr", "font": "\"Noto Sans Devanagari\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% ऑफ़लाइन स्पीच-टू-टेक्स्ट", "nav_live": "लाइव", "nav_file": "फ़ाइल", "nav_history": "इतिहास", "nav_models": "मॉडल", "nav_theme": "थीम और भाषा", "nav_bugs": "बग लॉग", "nav_faq": "सामान्य प्रश्न", "nav_about": "परिचय", "btn_start_mic": "शुरू करें", "btn_stop_mic": "रोकें", "btn_download": "डाउनलोड", "btn_delete": "हटाएं", "btn_check_update": "अपडेट जांचें" },
+      "code": "hi",
+      "flag": "🇮🇳",
+      "name": "हिन्दी",
+      "dir": "ltr",
+      "font": "\"Noto Sans Devanagari\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% ऑफ़लाइन स्पीच-टू-टेक्स्ट",
+        "nav_live": "लाइव",
+        "nav_file": "फ़ाइल",
+        "nav_history": "इतिहास",
+        "nav_models": "मॉडल",
+        "nav_theme": "थीम और भाषा",
+        "nav_bugs": "बग लॉग",
+        "nav_faq": "सामान्य प्रश्न",
+        "nav_about": "परिचय",
+        "btn_start_mic": "शुरू करें",
+        "btn_stop_mic": "रोकें",
+        "btn_download": "डाउनलोड",
+        "btn_delete": "हटाएं",
+        "btn_check_update": "अपडेट जांचें",
+        "nav_appearance": "रूप-रंग",
+        "nav_settings": "सेटिंग्स",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "हाइब्रिड",
+        "mode_hold": "दबाए रखें",
+        "mode_toggle": "टॉगल",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "जोड़ें",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. ऑफ़लाइन उपयोग", "items": [{ "q": "क्या यह पूरी तरह ऑफ़लाइन है?", "a": "हाँ, मॉडल डाउनलोड करने के बाद सब कुछ आपके डिवाइस पर चलता है।" }] },
-        { "category": "2. मॉडल", "items": [{ "q": "क्या हिंदी और भारतीय भाषाएं उपलब्ध हैं?", "a": "हाँ, सभी 38 आधिकारिक पैक (75 भाषाएं) उपलब्ध हैं।" }] },
-        { "category": "3. गुणवत्ता", "items": [{ "q": "कौन-से गुणवत्ता विकल्प हैं?", "a": "फ़ास्ट (Beam 1), बैलेंस्ड (Beam 2), सटीक (Beam 4), और अल्ट्रा (Beam 8)।" }] },
-        { "category": "4. डिक्टेशन", "items": [{ "q": "ब्राउज़र में सीधे कैसे लिखें?", "a": "Windows में Ctrl+Shift+Space या ब्राउज़र एक्सटेंशन में Alt+Shift+M दबाएं।" }] },
-        { "category": "5. लॉग", "items": [{ "q": "लॉग फ़ाइल कैसे डाउनलोड करें?", "a": "बग लॉग टैब से .log डाउनलोड करें।" }] }
-      ]
+        {
+          "category": "1. ऑफ़लाइन उपयोग",
+          "items": [
+            {
+              "q": "क्या यह पूरी तरह ऑफ़लाइन है?",
+              "a": "हाँ, मॉडल डाउनलोड करने के बाद सब कुछ आपके डिवाइस पर चलता है।"
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. मॉडल",
+          "items": [
+            {
+              "q": "क्या हिंदी और भारतीय भाषाएं उपलब्ध हैं?",
+              "a": "हाँ, सभी 38 आधिकारिक पैक (75 भाषाएं) उपलब्ध हैं।"
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. गुणवत्ता",
+          "items": [
+            {
+              "q": "कौन-से गुणवत्ता विकल्प हैं?",
+              "a": "फ़ास्ट (Beam 1), बैलेंस्ड (Beam 2), सटीक (Beam 4), और अल्ट्रा (Beam 8)।"
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. डिक्टेशन",
+          "items": [
+            {
+              "q": "ब्राउज़र में सीधे कैसे लिखें?",
+              "a": "Windows में Ctrl+Shift+Space या ब्राउज़र एक्सटेंशन में Alt+Shift+M दबाएं।"
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. लॉग",
+          "items": [
+            {
+              "q": "लॉग फ़ाइल कैसे डाउनलोड करें?",
+              "a": "बग लॉग टैब से .log डाउनलोड करें।"
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "IN"
     },
     {
-      "code": "ur", "flag": "🇵🇰", "name": "اردو", "dir": "rtl", "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
-      "strings": { "subtitle": "مکمل آف لائن آواز سے تحریر", "nav_live": "لائیو", "nav_file": "فائل", "nav_history": "تاریخ", "nav_models": "ماڈلز", "nav_theme": "تھیم اور زبان", "nav_bugs": "بگ لاگ", "nav_faq": "سوالات", "nav_about": "تعارف", "btn_start_mic": "شروع کریں", "btn_stop_mic": "روکیں", "btn_download": "ڈاؤن لوڈ", "btn_delete": "حذف کریں", "btn_check_update": "اپ ڈیٹ چیک کریں" },
+      "code": "ur",
+      "flag": "🇵🇰",
+      "name": "اردو",
+      "dir": "rtl",
+      "font": "\"Vazirmatn\", \"Segoe UI\", Tahoma, sans-serif",
+      "strings": {
+        "subtitle": "مکمل آف لائن آواز سے تحریر",
+        "nav_live": "لائیو",
+        "nav_file": "فائل",
+        "nav_history": "تاریخ",
+        "nav_models": "ماڈلز",
+        "nav_theme": "تھیم اور زبان",
+        "nav_bugs": "بگ لاگ",
+        "nav_faq": "سوالات",
+        "nav_about": "تعارف",
+        "btn_start_mic": "شروع کریں",
+        "btn_stop_mic": "روکیں",
+        "btn_download": "ڈاؤن لوڈ",
+        "btn_delete": "حذف کریں",
+        "btn_check_update": "اپ ڈیٹ چیک کریں",
+        "nav_appearance": "ظاہری شکل",
+        "nav_settings": "ترتیبات",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "ہائبرڈ",
+        "mode_hold": "دبائے رکھیں",
+        "mode_toggle": "ٹوگل",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "شامل کریں",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. آف لائن رازداری", "items": [{ "q": "کیا یہ بغیر انٹرنیٹ کام کرتا ہے؟", "a": "جی ہاں، ماڈل ڈاؤن لوڈ کے بعد تمام کام آپ کے آلے پر ہوتا ہے۔" }] },
-        { "category": "2. ماڈلز", "items": [{ "q": "کیا اردو ماڈل موجود ہے؟", "a": "جی ہاں، تمام 38 پیک اور 75 زبانیں دستیاب ہیں۔" }] },
-        { "category": "3. معیار", "items": [{ "q": "کوالٹی کے کون سے درجے ہیں؟", "a": "تیز (Beam 1)، متوازن (Beam 2)، درست (Beam 4) اور الٹرا (Beam 8)۔" }] },
-        { "category": "4. براؤزر ڈکٹیشن", "items": [{ "q": "براؤزر میں براہ راست کیسے لکھیں؟", "a": "ونڈوز میں Ctrl+Shift+Space اور براؤزر میں Alt+Shift+M استعمال کریں۔" }] },
-        { "category": "5. لاگ", "items": [{ "q": "لاگ کیسے ڈاؤن لوڈ کریں؟", "a": "بگ لاگ ٹیب سے .log ڈاؤن لوڈ کریں۔" }] }
-      ]
+        {
+          "category": "1. آف لائن رازداری",
+          "items": [
+            {
+              "q": "کیا یہ بغیر انٹرنیٹ کام کرتا ہے؟",
+              "a": "جی ہاں، ماڈل ڈاؤن لوڈ کے بعد تمام کام آپ کے آلے پر ہوتا ہے۔"
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. ماڈلز",
+          "items": [
+            {
+              "q": "کیا اردو ماڈل موجود ہے؟",
+              "a": "جی ہاں، تمام 38 پیک اور 75 زبانیں دستیاب ہیں۔"
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. معیار",
+          "items": [
+            {
+              "q": "کوالٹی کے کون سے درجے ہیں؟",
+              "a": "تیز (Beam 1)، متوازن (Beam 2)، درست (Beam 4) اور الٹرا (Beam 8)۔"
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. براؤزر ڈکٹیشن",
+          "items": [
+            {
+              "q": "براؤزر میں براہ راست کیسے لکھیں؟",
+              "a": "ونڈوز میں Ctrl+Shift+Space اور براؤزر میں Alt+Shift+M استعمال کریں۔"
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. لاگ",
+          "items": [
+            {
+              "q": "لاگ کیسے ڈاؤن لوڈ کریں؟",
+              "a": "بگ لاگ ٹیب سے .log ڈاؤن لوڈ کریں۔"
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "PK"
     },
     {
-      "code": "id", "flag": "🇮🇩", "name": "Bahasa Indonesia", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Transkripsi Suara 100% Offline", "nav_live": "Langsung", "nav_file": "Berkas", "nav_history": "Riwayat", "nav_models": "Model", "nav_theme": "Tampilan & Bahasa", "nav_bugs": "Log Bug", "nav_faq": "FAQ", "nav_about": "Tentang", "btn_start_mic": "Mulai", "btn_stop_mic": "Berhenti", "btn_download": "Unduh", "btn_delete": "Hapus", "btn_check_update": "Periksa Pembaruan" },
+      "code": "id",
+      "flag": "🇮🇩",
+      "name": "Bahasa Indonesia",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Transkripsi Suara 100% Offline",
+        "nav_live": "Langsung",
+        "nav_file": "Berkas",
+        "nav_history": "Riwayat",
+        "nav_models": "Model",
+        "nav_theme": "Tampilan & Bahasa",
+        "nav_bugs": "Log Bug",
+        "nav_faq": "FAQ",
+        "nav_about": "Tentang",
+        "btn_start_mic": "Mulai",
+        "btn_stop_mic": "Berhenti",
+        "btn_download": "Unduh",
+        "btn_delete": "Hapus",
+        "btn_check_update": "Periksa Pembaruan",
+        "nav_appearance": "Tampilan",
+        "nav_settings": "Pengaturan",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hibrida",
+        "mode_hold": "Tahan",
+        "mode_toggle": "Tombol",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Tambah",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Privasi Offline", "items": [{ "q": "Apakah 100% offline?", "a": "Ya, semua pemrosesan suara berjalan secara lokal di perangkat Anda." }] },
-        { "category": "2. Model", "items": [{ "q": "Bahasa apa saja yang tersedia?", "a": "Semua 38 paket resmi (75 bahasa) termasuk Indonesia & Melayu." }] },
-        { "category": "3. Kualitas", "items": [{ "q": "Mode kualitas apa yang ada?", "a": "Cepat (Beam 1), Seimbang (Beam 2), Akurat (Beam 4), Ultra (Beam 8)." }] },
-        { "category": "4. Dikte Global", "items": [{ "q": "Bagaimana mendikte ke browser?", "a": "Tekan Ctrl+Shift+Space di Windows atau Alt+Shift+M di ekstensi browser." }] },
-        { "category": "5. Log", "items": [{ "q": "Bagaimana mengunduh log?", "a": "Buka tab Log Bug dan klik Unduh .log." }] }
-      ]
+        {
+          "category": "1. Privasi Offline",
+          "items": [
+            {
+              "q": "Apakah 100% offline?",
+              "a": "Ya, semua pemrosesan suara berjalan secara lokal di perangkat Anda."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Model",
+          "items": [
+            {
+              "q": "Bahasa apa saja yang tersedia?",
+              "a": "Semua 38 paket resmi (75 bahasa) termasuk Indonesia & Melayu."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Kualitas",
+          "items": [
+            {
+              "q": "Mode kualitas apa yang ada?",
+              "a": "Cepat (Beam 1), Seimbang (Beam 2), Akurat (Beam 4), Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Dikte Global",
+          "items": [
+            {
+              "q": "Bagaimana mendikte ke browser?",
+              "a": "Tekan Ctrl+Shift+Space di Windows atau Alt+Shift+M di ekstensi browser."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Log",
+          "items": [
+            {
+              "q": "Bagaimana mengunduh log?",
+              "a": "Buka tab Log Bug dan klik Unduh .log."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "ID"
     },
     {
-      "code": "pl", "flag": "🇵🇱", "name": "Polski", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% offline zamiana mowy na tekst", "nav_live": "Na żywo", "nav_file": "Plik", "nav_history": "Historia", "nav_models": "Modele", "nav_theme": "Wygląd i język", "nav_bugs": "Dziennik błędów", "nav_faq": "FAQ", "nav_about": "O programie", "btn_start_mic": "Start", "btn_stop_mic": "Stop", "btn_download": "Pobierz", "btn_delete": "Usuń", "btn_check_update": "Sprawdź aktualizacje" },
+      "code": "pl",
+      "flag": "🇵🇱",
+      "name": "Polski",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% offline zamiana mowy na tekst",
+        "nav_live": "Na żywo",
+        "nav_file": "Plik",
+        "nav_history": "Historia",
+        "nav_models": "Modele",
+        "nav_theme": "Wygląd i język",
+        "nav_bugs": "Dziennik błędów",
+        "nav_faq": "FAQ",
+        "nav_about": "O programie",
+        "btn_start_mic": "Start",
+        "btn_stop_mic": "Stop",
+        "btn_download": "Pobierz",
+        "btn_delete": "Usuń",
+        "btn_check_update": "Sprawdź aktualizacje",
+        "nav_appearance": "Wygląd",
+        "nav_settings": "Ustawienia",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybrydowy",
+        "mode_hold": "Przytrzymaj",
+        "mode_toggle": "Przełącznik",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Dodaj",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Prywatność", "items": [{ "q": "Czy działa całkowicie offline?", "a": "Tak, cały proces działa lokalnie na CPU." }] },
-        { "category": "2. Modele", "items": [{ "q": "Ile języków jest dostępnych?", "a": "Wszystkie 38 pakietów (75 języków)." }] },
-        { "category": "3. Jakość", "items": [{ "q": "Jakie są tryby jakości?", "a": "Szybki (Beam 1), Zrównoważony (Beam 2), Dokładny (Beam 4), Ultra (Beam 8)." }] },
-        { "category": "4. Dyktowanie", "items": [{ "q": "Jak pisać w przeglądarce?", "a": "Użyj Ctrl+Shift+Space w Windows lub Alt+Shift+M w przeglądarce." }] },
-        { "category": "5. Logi", "items": [{ "q": "Gdzie pobrać logi?", "a": "W zakładce Dziennik błędów." }] }
-      ]
+        {
+          "category": "1. Prywatność",
+          "items": [
+            {
+              "q": "Czy działa całkowicie offline?",
+              "a": "Tak, cały proces działa lokalnie na CPU."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modele",
+          "items": [
+            {
+              "q": "Ile języków jest dostępnych?",
+              "a": "Wszystkie 38 pakietów (75 języków)."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Jakość",
+          "items": [
+            {
+              "q": "Jakie są tryby jakości?",
+              "a": "Szybki (Beam 1), Zrównoważony (Beam 2), Dokładny (Beam 4), Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Dyktowanie",
+          "items": [
+            {
+              "q": "Jak pisać w przeglądarce?",
+              "a": "Użyj Ctrl+Shift+Space w Windows lub Alt+Shift+M w przeglądarce."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Logi",
+          "items": [
+            {
+              "q": "Gdzie pobrać logi?",
+              "a": "W zakładce Dziennik błędów."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "PL"
     },
     {
-      "code": "nl", "flag": "🇳🇱", "name": "Nederlands", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% offline spraak-naar-tekst", "nav_live": "Live", "nav_file": "Bestand", "nav_history": "Geschiedenis", "nav_models": "Modellen", "nav_theme": "Thema & Taal", "nav_bugs": "Foutenlogboek", "nav_faq": "FAQ", "nav_about": "Over", "btn_start_mic": "Start", "btn_stop_mic": "Stop", "btn_download": "Downloaden", "btn_delete": "Verwijderen", "btn_check_update": "Controleren op updates" },
+      "code": "nl",
+      "flag": "🇳🇱",
+      "name": "Nederlands",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% offline spraak-naar-tekst",
+        "nav_live": "Live",
+        "nav_file": "Bestand",
+        "nav_history": "Geschiedenis",
+        "nav_models": "Modellen",
+        "nav_theme": "Thema & Taal",
+        "nav_bugs": "Foutenlogboek",
+        "nav_faq": "FAQ",
+        "nav_about": "Over",
+        "btn_start_mic": "Start",
+        "btn_stop_mic": "Stop",
+        "btn_download": "Downloaden",
+        "btn_delete": "Verwijderen",
+        "btn_check_update": "Controleren op updates",
+        "nav_appearance": "Uiterlijk",
+        "nav_settings": "Instellingen",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybride",
+        "mode_hold": "Ingedrukt houden",
+        "mode_toggle": "Schakelen",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Toevoegen",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Offline", "items": [{ "q": "Werkt alles offline?", "a": "Ja, spraakherkenning draait lokaal zonder cloud." }] },
-        { "category": "2. Modellen", "items": [{ "q": "Welke talen zijn er?", "a": "Alle 38 modellen voor 75 talen inclusief Nederlands." }] },
-        { "category": "3. Kwaliteit", "items": [{ "q": "Welke kwaliteitsstanden zijn er?", "a": "Snel (Beam 1), Gebalanceerd (Beam 2), Nauwkeurig (Beam 4), Ultra (Beam 8)." }] },
-        { "category": "4. Dicteren", "items": [{ "q": "Hoe dicteer ik in een browser?", "a": "Gebruik Ctrl+Shift+Space op Windows of Alt+Shift+M in de browser." }] },
-        { "category": "5. Logboek", "items": [{ "q": "Waar download ik het logboek?", "a": "Via het tabblad Foutenlogboek." }] }
-      ]
+        {
+          "category": "1. Offline",
+          "items": [
+            {
+              "q": "Werkt alles offline?",
+              "a": "Ja, spraakherkenning draait lokaal zonder cloud."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modellen",
+          "items": [
+            {
+              "q": "Welke talen zijn er?",
+              "a": "Alle 38 modellen voor 75 talen inclusief Nederlands."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Kwaliteit",
+          "items": [
+            {
+              "q": "Welke kwaliteitsstanden zijn er?",
+              "a": "Snel (Beam 1), Gebalanceerd (Beam 2), Nauwkeurig (Beam 4), Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Dicteren",
+          "items": [
+            {
+              "q": "Hoe dicteer ik in een browser?",
+              "a": "Gebruik Ctrl+Shift+Space op Windows of Alt+Shift+M in de browser."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Logboek",
+          "items": [
+            {
+              "q": "Waar download ik het logboek?",
+              "a": "Via het tabblad Foutenlogboek."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "NL"
     },
     {
-      "code": "sv", "flag": "🇸🇪", "name": "Svenska", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% offline tal-till-text", "nav_live": "Live", "nav_file": "Fil", "nav_history": "Historik", "nav_models": "Modeller", "nav_theme": "Utseende & Språk", "nav_bugs": "Fellogg", "nav_faq": "FAQ", "nav_about": "Om", "btn_start_mic": "Starta", "btn_stop_mic": "Stoppa", "btn_download": "Ladda ner", "btn_delete": "Ta bort", "btn_check_update": "Sök efter uppdateringar" },
+      "code": "sv",
+      "flag": "🇸🇪",
+      "name": "Svenska",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% offline tal-till-text",
+        "nav_live": "Live",
+        "nav_file": "Fil",
+        "nav_history": "Historik",
+        "nav_models": "Modeller",
+        "nav_theme": "Utseende & Språk",
+        "nav_bugs": "Fellogg",
+        "nav_faq": "FAQ",
+        "nav_about": "Om",
+        "btn_start_mic": "Starta",
+        "btn_stop_mic": "Stoppa",
+        "btn_download": "Ladda ner",
+        "btn_delete": "Ta bort",
+        "btn_check_update": "Sök efter uppdateringar",
+        "nav_appearance": "Utseende",
+        "nav_settings": "Inställningar",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybrid",
+        "mode_hold": "Håll in",
+        "mode_toggle": "Växla",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Lägg till",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Offline", "items": [{ "q": "Är allt offline?", "a": "Ja, allt körs lokalt på din processor." }] },
-        { "category": "2. Modeller", "items": [{ "q": "Vilka språk stöds?", "a": "Alla 38 modeller och 75 språk." }] },
-        { "category": "3. Kvalitet", "items": [{ "q": "Vilka lägen finns?", "a": "Snabb (Beam 1), Balanserad (Beam 2), Noggrann (Beam 4), Ultra (Beam 8)." }] },
-        { "category": "4. Diktering", "items": [{ "q": "Hur dikterar jag i webbläsaren?", "a": "Tryck Ctrl+Shift+Space i Windows eller Alt+Shift+M i tillägget." }] },
-        { "category": "5. Loggar", "items": [{ "q": "Var hämtas felloggen?", "a": "Under fliken Fellogg." }] }
-      ]
+        {
+          "category": "1. Offline",
+          "items": [
+            {
+              "q": "Är allt offline?",
+              "a": "Ja, allt körs lokalt på din processor."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modeller",
+          "items": [
+            {
+              "q": "Vilka språk stöds?",
+              "a": "Alla 38 modeller och 75 språk."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Kvalitet",
+          "items": [
+            {
+              "q": "Vilka lägen finns?",
+              "a": "Snabb (Beam 1), Balanserad (Beam 2), Noggrann (Beam 4), Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Diktering",
+          "items": [
+            {
+              "q": "Hur dikterar jag i webbläsaren?",
+              "a": "Tryck Ctrl+Shift+Space i Windows eller Alt+Shift+M i tillägget."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Loggar",
+          "items": [
+            {
+              "q": "Var hämtas felloggen?",
+              "a": "Under fliken Fellogg."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "SE"
     },
     {
-      "code": "tg", "flag": "🇹🇯", "name": "Тоҷикӣ", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "Табдили овоз ба матн 100% офлайн", "nav_live": "Зинда", "nav_file": "Файл", "nav_history": "Таърих", "nav_models": "Моделҳо", "nav_theme": "Намуд ва забон", "nav_bugs": "Сабти хатоҳо", "nav_faq": "Саволҳо", "nav_about": "Дар бора", "btn_start_mic": "Оғоз", "btn_stop_mic": "Қатъ", "btn_download": "Боргирӣ", "btn_delete": "Нест кардан", "btn_check_update": "Санҷиши навсозӣ" },
+      "code": "tg",
+      "flag": "🇹🇯",
+      "name": "Тоҷикӣ",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "Табдили овоз ба матн 100% офлайн",
+        "nav_live": "Зинда",
+        "nav_file": "Файл",
+        "nav_history": "Таърих",
+        "nav_models": "Моделҳо",
+        "nav_theme": "Намуд ва забон",
+        "nav_bugs": "Сабти хатоҳо",
+        "nav_faq": "Саволҳо",
+        "nav_about": "Дар бора",
+        "btn_start_mic": "Оғоз",
+        "btn_stop_mic": "Қатъ",
+        "btn_download": "Боргирӣ",
+        "btn_delete": "Нест кардан",
+        "btn_check_update": "Санҷиши навсозӣ",
+        "nav_appearance": "Намуд",
+        "nav_settings": "Танзимот",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybrid (Tap or Hold)",
+        "mode_hold": "Hold (Push-to-Talk)",
+        "mode_toggle": "Toggle",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Илова кардан",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Офлайн", "items": [{ "q": "Оё бе интернет кор мекунад?", "a": "Бале, пас аз боргирии модел ҳамаи корҳо дар дастгоҳи шумо анҷом мешаванд." }] },
-        { "category": "2. Моделҳо", "items": [{ "q": "Забони тоҷикӣ ҳаст?", "a": "Бале, модели tg ва 37 модели дигар дастрасанд." }] },
-        { "category": "3. Сифат", "items": [{ "q": "Кадом сатҳҳои сифат ҳастанд?", "a": "Зуд (Beam 1), Мувозин (Beam 2), Дақиқ (Beam 4), Ултра (Beam 8)." }] },
-        { "category": "4. Имло дар браузер", "items": [{ "q": "Чӣ тавр дар браузер нависам?", "a": "Дар Windows Ctrl+Shift+Space ва дар браузер Alt+Shift+M пахш кунед." }] },
-        { "category": "5. Логҳо", "items": [{ "q": "Файли .log-ро аз куҷо гирам?", "a": "Аз бахши Сабти хатоҳо." }] }
-      ]
+        {
+          "category": "1. Офлайн",
+          "items": [
+            {
+              "q": "Оё бе интернет кор мекунад?",
+              "a": "Бале, пас аз боргирии модел ҳамаи корҳо дар дастгоҳи шумо анҷом мешаванд."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Моделҳо",
+          "items": [
+            {
+              "q": "Забони тоҷикӣ ҳаст?",
+              "a": "Бале, модели tg ва 37 модели дигар дастрасанд."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Сифат",
+          "items": [
+            {
+              "q": "Кадом сатҳҳои сифат ҳастанд?",
+              "a": "Зуд (Beam 1), Мувозин (Beam 2), Дақиқ (Beam 4), Ултра (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Имло дар браузер",
+          "items": [
+            {
+              "q": "Чӣ тавр дар браузер нависам?",
+              "a": "Дар Windows Ctrl+Shift+Space ва дар браузер Alt+Shift+M пахш кунед."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Логҳо",
+          "items": [
+            {
+              "q": "Файли .log-ро аз куҷо гирам?",
+              "a": "Аз бахши Сабти хатоҳо."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "TJ"
     },
     {
-      "code": "uz", "flag": "🇺🇿", "name": "Oʻzbekcha", "dir": "ltr", "font": "\"Inter\", \"Segoe UI\", sans-serif",
-      "strings": { "subtitle": "100% Oflayn nutqni matnga aylantirish", "nav_live": "Jonli", "nav_file": "Fayl", "nav_history": "Tarix", "nav_models": "Modellar", "nav_theme": "Mavzu va til", "nav_bugs": "Xatolar jurnali", "nav_faq": "FAQ", "nav_about": "Dastur haqida", "btn_start_mic": "Boshlash", "btn_stop_mic": "Toʻxtatish", "btn_download": "Yuklab olish", "btn_delete": "Oʻchirish", "btn_check_update": "Yangilanishni tekshirish" },
+      "code": "uz",
+      "flag": "🇺🇿",
+      "name": "Oʻzbekcha",
+      "dir": "ltr",
+      "font": "\"Inter\", \"Segoe UI\", sans-serif",
+      "strings": {
+        "subtitle": "100% Oflayn nutqni matnga aylantirish",
+        "nav_live": "Jonli",
+        "nav_file": "Fayl",
+        "nav_history": "Tarix",
+        "nav_models": "Modellar",
+        "nav_theme": "Mavzu va til",
+        "nav_bugs": "Xatolar jurnali",
+        "nav_faq": "FAQ",
+        "nav_about": "Dastur haqida",
+        "btn_start_mic": "Boshlash",
+        "btn_stop_mic": "Toʻxtatish",
+        "btn_download": "Yuklab olish",
+        "btn_delete": "Oʻchirish",
+        "btn_check_update": "Yangilanishni tekshirish",
+        "nav_appearance": "Koʻrinish",
+        "nav_settings": "Sozlamalar",
+        "settings_dictation": "Global Dictation & Shortcut",
+        "settings_overlay": "Floating Overlay Pill",
+        "settings_paste": "Paste & Output",
+        "settings_audio": "Audio & Feedback",
+        "settings_text": "Text Filters & Custom Words",
+        "settings_system": "Performance & System",
+        "settings_llm": "Optional AI Post-Processing (Off by Default)",
+        "shortcut_label": "Dictation Shortcut",
+        "shortcut_record": "Click & Press Keys",
+        "shortcut_listening": "Press key combo...",
+        "shortcut_mode": "Activation Mode",
+        "mode_hybrid": "Hybrid (Tap or Hold)",
+        "mode_hold": "Hold (Push-to-Talk)",
+        "mode_toggle": "Toggle",
+        "overlay_style": "Pill Style",
+        "overlay_minimal": "Minimal Wave",
+        "overlay_live": "Live Text",
+        "overlay_none": "Hidden",
+        "overlay_position": "Pill Position",
+        "pos_top": "Top",
+        "pos_bottom": "Bottom",
+        "paste_method": "Paste Method",
+        "paste_ctrl_v": "Ctrl + V",
+        "paste_ctrl_shift_v": "Ctrl + Shift + V (Terminal)",
+        "paste_direct": "Direct Unicode Typing",
+        "trailing_space": "Append trailing space after dictation",
+        "auto_submit": "Auto-press Enter after pasting",
+        "clipboard_restore": "Restore previous clipboard after pasting",
+        "audio_feedback": "Play start & stop chime",
+        "audio_volume": "Chime Volume",
+        "mute_while_recording": "Mute system audio while recording",
+        "filler_removal": "Remove filler words (um, uh, اممم)",
+        "custom_words": "Custom Word Replacements",
+        "custom_from_placeholder": "Spoken word...",
+        "custom_to_placeholder": "Replace with...",
+        "btn_add": "Qoʻshish",
+        "unload_timeout": "Auto-unload model from RAM",
+        "unload_never": "Never",
+        "close_to_tray": "Close window to system tray",
+        "start_hidden": "Start minimized in system tray",
+        "autostart": "Launch automatically with Windows",
+        "llm_enabled": "Enable optional OpenAI / Ollama post-processing",
+        "llm_url": "Endpoint URL",
+        "llm_model": "Model Name",
+        "llm_api_key": "API Key (optional for local Ollama)",
+        "llm_prompt": "Instruction Prompt",
+        "esc_cancel_hint": "Press Esc during dictation to cancel without pasting",
+        "font_preview_sample": "Minab Transcribe: Fast 100% offline speech-to-text preview — متن آزمایشی فارسی ۱۲۳",
+        "model_load_hint": "Load or download a model first",
+        "pill_test": "Preview Pill"
+      },
       "faq": [
-        { "category": "1. Oflayn rejim", "items": [{ "q": "Internetsiz ishlaydimi?", "a": "Ha, model yuklangandan soʻng barcha jarayon qurilmangizda ishlaydi." }] },
-        { "category": "2. Modellar", "items": [{ "q": "Oʻzbek tili bormi?", "a": "Ha, uz modeli va 75 tilni qamrab oluvchi barcha 38 paket mavjud." }] },
-        { "category": "3. Sifat", "items": [{ "q": "Qanday sifat darajalari bor?", "a": "Tez (Beam 1), Muvozanatli (Beam 2), Aniq (Beam 4), Ultra (Beam 8)." }] },
-        { "category": "4. Brauzerda yozish", "items": [{ "q": "Brauzerga toʻgʻridan-toʻgʻri yozish mumkinmi?", "a": "Windowsda Ctrl+Shift+Space, brauzerda Alt+Shift+M tugmasini bosing." }] },
-        { "category": "5. Jurnal", "items": [{ "q": ".log faylini qayerdan yuklab olaman?", "a": "Xatolar jurnali boʻlimidan yuklab olishingiz mumkin." }] }
-      ]
+        {
+          "category": "1. Oflayn rejim",
+          "items": [
+            {
+              "q": "Internetsiz ishlaydimi?",
+              "a": "Ha, model yuklangandan soʻng barcha jarayon qurilmangizda ishlaydi."
+            },
+            {
+              "q": "Where are Windows models and data stored?",
+              "a": "Models, settings, history, and logs live directly inside models/ and data/ folders next to the executable so portable and installed copies stay self-contained."
+            }
+          ]
+        },
+        {
+          "category": "2. Modellar",
+          "items": [
+            {
+              "q": "Oʻzbek tili bormi?",
+              "a": "Ha, uz modeli va 75 tilni qamrab oluvchi barcha 38 paket mavjud."
+            },
+            {
+              "q": "What is Model Unload Timeout?",
+              "a": "To keep RAM usage minimal on lightweight laptops, Settings lets you auto-unload the loaded model after 5, 15, or 30 minutes of inactivity (loaded again automatically next time you dictate)."
+            }
+          ]
+        },
+        {
+          "category": "3. Sifat",
+          "items": [
+            {
+              "q": "Qanday sifat darajalari bor?",
+              "a": "Tez (Beam 1), Muvozanatli (Beam 2), Aniq (Beam 4), Ultra (Beam 8)."
+            },
+            {
+              "q": "What is the Floating Overlay Pill?",
+              "a": "A non-focus-stealing, always-on-top capsule shown at the top or bottom of your screen during dictation, displaying either a minimal live waveform or streaming text."
+            }
+          ]
+        },
+        {
+          "category": "4. Brauzerda yozish",
+          "items": [
+            {
+              "q": "Brauzerga toʻgʻridan-toʻgʻri yozish mumkinmi?",
+              "a": "Windowsda Ctrl+Shift+Space, brauzerda Alt+Shift+M tugmasini bosing."
+            },
+            {
+              "q": "Is AI / Ollama post-processing enabled by default?",
+              "a": "No—it stays off by default to preserve 100% offline operation. You can optionally connect a local Ollama instance or OpenAI-compatible endpoint in Settings."
+            }
+          ]
+        },
+        {
+          "category": "5. Jurnal",
+          "items": [
+            {
+              "q": ".log faylini qayerdan yuklab olaman?",
+              "a": "Xatolar jurnali boʻlimidan yuklab olishingiz mumkin."
+            },
+            {
+              "q": "How do the Chrome & Firefox extensions work?",
+              "a": "Powered by WebAssembly SIMD, the extensions transcribe mic or browser tab audio offline and insert text directly into active webpage inputs via Alt+Shift+M."
+            }
+          ]
+        }
+      ],
+      "country_code": "UZ"
     }
   ]
 }

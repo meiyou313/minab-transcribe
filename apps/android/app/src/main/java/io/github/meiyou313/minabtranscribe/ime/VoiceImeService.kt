@@ -12,6 +12,8 @@ import io.github.meiyou313.minabtranscribe.R
 import io.github.meiyou313.minabtranscribe.asr.MicRecorder
 import io.github.meiyou313.minabtranscribe.asr.ModelManager
 import io.github.meiyou313.minabtranscribe.asr.TinyAsrNative
+import io.github.meiyou313.minabtranscribe.data.AppStorage
+import io.github.meiyou313.minabtranscribe.data.TextFormatter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -130,8 +132,12 @@ class VoiceImeService : InputMethodService() {
             val ev = arr.getJSONObject(i)
             when (ev.optString("type")) {
                 "commit" -> {
-                    val text = applySpokenCommands(joinWords(ev.optJSONArray("words")))
-                    if (text.isNotEmpty()) ic.commitText("$text ", 1)
+                    val settings = AppStorage(this).loadSettings()
+                    val filtered = TextFormatter.postProcess(applySpokenCommands(joinWords(ev.optJSONArray("words"))), settings)
+                    if (filtered.isNotEmpty()) {
+                        val suffix = if (settings.appendTrailingSpace && !filtered.endsWith(" ")) " " else ""
+                        ic.commitText("$filtered$suffix", 1)
+                    }
                 }
                 "partial" -> if (!finalFlush) {
                     val open = joinWords(ev.optJSONArray("open"))

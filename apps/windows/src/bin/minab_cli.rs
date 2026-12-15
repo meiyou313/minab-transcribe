@@ -1,15 +1,36 @@
 use hound::SampleFormat;
-use minab_core::{MinabEngine, ModelStore};
+use minab_core::{MinabEngine, ModelStore, resolve_app_data_root};
 use std::env;
 use std::fs;
+use std::io::Write;
+use std::net::TcpStream;
 use std::path::PathBuf;
 use std::process;
 
 fn print_usage() {
     eprintln!(
         "Minab Transcribe CLI (offline, powered by tinyasr)\n\
-         Usage:\n  minab-cli --wav <input.wav> [--model <id>] [--langs <fa,en>] [--beam <1|4>] [--srt <out.srt>] [--vtt <out.vtt>] [--download]\n"
+         Usage:\n\
+           minab-cli --wav <input.wav> [--model <id>] [--langs <fa,en>] [--beam <1|4>] [--srt <out.srt>] [--vtt <out.vtt>] [--download]\n\
+           minab-cli --toggle-transcription\n\
+           minab-cli --cancel\n"
     );
+}
+
+fn send_ipc_command(cmd: &str) -> Result<(), String> {
+    let data_dir = resolve_app_data_root()?;
+    let port_file = data_dir.join("ipc.port");
+    let port_str = fs::read_to_string(&port_file)
+        .map_err(|_| "Minab Transcribe desktop app is not running.".to_string())?;
+    let port: u16 = port_str
+        .trim()
+        .parse()
+        .map_err(|_| "Invalid IPC port file.".to_string())?;
+    let mut stream = TcpStream::connect(format!("127.0.0.1:{port}"))
+        .map_err(|e| format!("Failed to reach running Minab Transcribe instance: {e}"))?;
+    writeln!(stream, "{cmd}").map_err(|e| e.to_string())?;
+    stream.flush().map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 fn read_wav_16k(path: &PathBuf) -> Result<Vec<f32>, String> {
@@ -105,6 +126,20 @@ fn main() {
                 vtt_out = args.get(i).map(PathBuf::from);
             }
             "--download" | "-d" => auto_download = true,
+            "--toggle-transcription" => {
+                if let Err(e) = send_ipc_command("TOGGLE") {
+                    eprintln!("{e}");
+                    process::exit(1);
+                }
+                return;
+            }
+            "--cancel" => {
+                if let Err(e) = send_ipc_command("CANCEL") {
+                    eprintln!("{e}");
+                    process::exit(1);
+                }
+                return;
+            }
             "--help" | "-h" => {
                 print_usage();
                 return;

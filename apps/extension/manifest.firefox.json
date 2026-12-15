@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Minab Transcribe — Offline Speech to Text",
   "short_name": "Minab Transcribe",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "100% offline speech-to-text & live browser dictation powered by tinyasr WebAssembly. Supports 75 languages.",
   "browser_specific_settings": {
     "gecko": {

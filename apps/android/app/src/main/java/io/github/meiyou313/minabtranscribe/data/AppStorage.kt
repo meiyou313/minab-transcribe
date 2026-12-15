@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
@@ -16,6 +17,7 @@ data class FaqItem(val q: String, val a: String)
 data class FaqCategory(val category: String, val items: List<FaqItem>)
 data class UiLanguage(
     val code: String,
+    val countryCode: String,
     val flag: String,
     val name: String,
     val isRtl: Boolean,
@@ -23,14 +25,28 @@ data class UiLanguage(
     val faq: List<FaqCategory>
 )
 
+data class CustomWordRule(
+    val from: String,
+    val to: String
+)
+
 data class AppSettings(
-    val uiLang: String = "fa",
-    val themeMode: String = "dark",
-    val accent: String = "teal",
+    val uiLang: String = "en",
+    val themeMode: String = "system",
+    val accent: String = "indigo",
     val fontSize: Int = 15,
     val persianNormalizer: Boolean = true,
+    val fillerWordRemoval: Boolean = false,
+    val customWords: List<CustomWordRule> = emptyList(),
+    val audioFeedback: Boolean = true,
+    val appendTrailingSpace: Boolean = true,
     val defaultModel: String = "fa",
-    val defaultQuality: Int = 4
+    val defaultQuality: Int = 4,
+    val llmEnabled: Boolean = false,
+    val llmUrl: String = "http://localhost:11434/v1/chat/completions",
+    val llmModel: String = "llama3.2",
+    val llmApiKey: String = "",
+    val llmPrompt: String = "Clean up punctuation and grammar without changing meaning. Return only the cleaned text."
 )
 
 data class HistoryItem(
@@ -83,7 +99,8 @@ class AppStorage(private val context: Context) {
             list.add(
                 UiLanguage(
                     code = o.getString("code"),
-                    flag = o.getString("flag"),
+                    countryCode = o.optString("country_code", "US"),
+                    flag = o.optString("flag", ""),
                     name = o.getString("name"),
                     isRtl = o.getString("dir") == "rtl",
                     strings = sMap,
@@ -104,27 +121,57 @@ class AppStorage(private val context: Context) {
         if (!settingsFile.isFile) return AppSettings()
         return runCatching {
             val o = JSONObject(settingsFile.readText())
+            val cwArr = o.optJSONArray("customWords") ?: JSONArray()
+            val cwList = (0 until cwArr.length()).mapNotNull { idx ->
+                val co = cwArr.optJSONObject(idx) ?: return@mapNotNull null
+                CustomWordRule(co.optString("from", ""), co.optString("to", ""))
+            }
             AppSettings(
-                uiLang = o.optString("uiLang", "fa"),
-                themeMode = o.optString("themeMode", "dark"),
-                accent = o.optString("accent", "teal"),
+                uiLang = o.optString("uiLang", "en"),
+                themeMode = o.optString("themeMode", "system"),
+                accent = o.optString("accent", "indigo"),
                 fontSize = o.optInt("fontSize", 15),
                 persianNormalizer = o.optBoolean("persianNormalizer", true),
+                fillerWordRemoval = o.optBoolean("fillerWordRemoval", false),
+                customWords = cwList,
+                audioFeedback = o.optBoolean("audioFeedback", true),
+                appendTrailingSpace = o.optBoolean("appendTrailingSpace", true),
                 defaultModel = o.optString("defaultModel", "fa"),
-                defaultQuality = o.optInt("defaultQuality", 4)
+                defaultQuality = o.optInt("defaultQuality", 4),
+                llmEnabled = o.optBoolean("llmEnabled", false),
+                llmUrl = o.optString("llmUrl", "http://localhost:11434/v1/chat/completions"),
+                llmModel = o.optString("llmModel", "llama3.2"),
+                llmApiKey = o.optString("llmApiKey", ""),
+                llmPrompt = o.optString(
+                    "llmPrompt",
+                    "Clean up punctuation and grammar without changing meaning. Return only the cleaned text."
+                )
             )
         }.getOrDefault(AppSettings())
     }
 
     fun saveSettings(s: AppSettings) {
+        val cwArr = JSONArray()
+        for (rule in s.customWords) {
+            cwArr.put(JSONObject().put("from", rule.from).put("to", rule.to))
+        }
         val o = JSONObject()
             .put("uiLang", s.uiLang)
             .put("themeMode", s.themeMode)
             .put("accent", s.accent)
             .put("fontSize", s.fontSize)
             .put("persianNormalizer", s.persianNormalizer)
+            .put("fillerWordRemoval", s.fillerWordRemoval)
+            .put("customWords", cwArr)
+            .put("audioFeedback", s.audioFeedback)
+            .put("appendTrailingSpace", s.appendTrailingSpace)
             .put("defaultModel", s.defaultModel)
             .put("defaultQuality", s.defaultQuality)
+            .put("llmEnabled", s.llmEnabled)
+            .put("llmUrl", s.llmUrl)
+            .put("llmModel", s.llmModel)
+            .put("llmApiKey", s.llmApiKey)
+            .put("llmPrompt", s.llmPrompt)
         settingsFile.writeText(o.toString())
     }
 
@@ -196,6 +243,43 @@ class AppStorage(private val context: Context) {
         if (logFile.isFile) logFile.writeText("")
     }
 
+    suspend fun runLlmPostProcess(settings: AppSettings, text: String): String = withContext(Dispatchers.IO) {
+        if (!settings.llmEnabled || text.isBlank() || settings.llmUrl.isBlank()) return@withContext text
+        runCatching {
+            val payload = JSONObject()
+                .put("model", settings.llmModel.trim())
+                .put(
+                    "messages",
+                    JSONArray()
+                        .put(JSONObject().put("role", "system").put("content", settings.llmPrompt))
+                        .put(JSONObject().put("role", "user").put("content", text))
+                )
+                .put("temperature", 0.2)
+                .put("stream", false)
+            val conn = (URL(settings.llmUrl.trim()).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                if (settings.llmApiKey.isNotBlank()) {
+                    setRequestProperty("Authorization", "Bearer ${settings.llmApiKey.trim()}")
+                }
+                connectTimeout = 15_000
+                readTimeout = 20_000
+            }
+            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload.toString()) }
+            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val o = JSONObject(body)
+            val choices = o.optJSONArray("choices")
+            val fromChoice = choices?.optJSONObject(0)?.optJSONObject("message")?.optString("content", "")
+            val fromMsg = o.optJSONObject("message")?.optString("content", "")
+            val fromResp = o.optString("response", "")
+            val cleaned = listOfNotNull(fromChoice, fromMsg, fromResp).firstOrNull { it.isNotBlank() }?.trim()
+            cleaned ?: text
+        }.onFailure {
+            log("WARN", "llm", "LLM fallback to local text: ${it.message}")
+        }.getOrDefault(text)
+    }
+
     suspend fun checkForUpdates(currentVersion: String): UpdateResult = withContext(Dispatchers.IO) {
         val conn = (URL("https://api.github.com/repos/meiyou313/minab-transcribe/releases/latest")
             .openConnection() as HttpURLConnection).apply {
@@ -229,6 +313,11 @@ class AppStorage(private val context: Context) {
 }
 
 object TextFormatter {
+    private val FILLERS = setOf(
+        "um", "uh", "umm", "uhh", "erm", "er",
+        "اممم", "امم", "آآآ", "آآ", "اِممم", "چیزه"
+    )
+
     fun normalizePersian(input: String, enabled: Boolean): String {
         if (!enabled || input.isEmpty()) return input
         val sb = StringBuilder(input.length)
@@ -263,5 +352,32 @@ object TextFormatter {
             out.add(tok)
         }
         return out.joinToString(" ")
+    }
+
+    fun removeFillers(input: String): String {
+        if (input.isBlank()) return input
+        return input.split("\n").joinToString("\n") { line ->
+            line.split(Regex("\\s+")).filter { tok ->
+                val clean = tok.trim(',', '.', '?', '!', '؟', '،', ';', ':', '(', ')', '[', ']', '"', '\'').lowercase()
+                clean.isNotEmpty() && clean !in FILLERS
+            }.joinToString(" ")
+        }
+    }
+
+    fun applyCustomWords(input: String, rules: List<CustomWordRule>): String {
+        if (input.isEmpty() || rules.isEmpty()) return input
+        var out = input
+        for (r in rules) {
+            val f = r.from.trim()
+            if (f.isNotEmpty()) out = out.replace(f, r.to)
+        }
+        return out
+    }
+
+    fun postProcess(input: String, settings: AppSettings): String {
+        var txt = normalizePersian(input, settings.persianNormalizer)
+        if (settings.fillerWordRemoval) txt = removeFillers(txt)
+        if (settings.customWords.isNotEmpty()) txt = applyCustomWords(txt, settings.customWords)
+        return txt
     }
 }
