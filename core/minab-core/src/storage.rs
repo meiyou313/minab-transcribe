@@ -241,8 +241,7 @@ pub fn check_for_updates(current_version: &str) -> Result<UpdateInfo, String> {
         .call()
         .map_err(|e| format!("Update check failed: {e}"))?;
 
-    let val: serde_json::Value = resp
-        .into_json()
+    let val: serde_json::Value = serde_json::from_reader(resp.into_reader())
         .map_err(|e| format!("Invalid GitHub API response: {e}"))?;
 
     let tag = val
