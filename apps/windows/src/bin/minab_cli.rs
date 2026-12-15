@@ -134,7 +134,8 @@ fn main() {
 
     if auto_download {
         eprintln!("Ensuring model '{model_id}' is downloaded...");
-        if let Err(e) = store.ensure_model_and_support(&model_id, |_, _, _| {}) {
+        let cancel = std::sync::atomic::AtomicBool::new(false);
+        if let Err(e) = store.ensure_model_and_support(&model_id, &cancel, |_, _, _| {}) {
             eprintln!("Download failed: {e}");
             process::exit(1);
         }
