@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minab Transcribe — Offline Studio</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="logo-dot"></div>
+        <div>
+          <h1>Minab Transcribe</h1>
+          <div class="muted" id="statusLabel">آماده (WebAssembly آفلاین)</div>
+        </div>
+      </div>
+      <div class="top-btns">
+        <button class="btn ghost" id="openFullTabBtn" title="Open in full tab">⤢ تب کامل</button>
+        <button class="btn ghost" id="langBtn">EN / فا</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="live" data-fa="میکروفون" data-en="Live Mic">میکروفون</button>
+      <button class="tab" data-tab="file" data-fa="فایل / ویس" data-en="File">فایل / ویس</button>
+      <button class="tab" data-tab="models" data-fa="مدل‌ها" data-en="Models">مدل‌ها</button>
+    </nav>
+
+    <section class="panel active" id="tab-live">
+      <div class="toolbar">
+        <select id="liveModelSelect"></select>
+        <input type="text" id="liveLangInput" value="fa" placeholder="fa" />
+        <button class="btn primary" id="micBtn" data-fa="شروع ضبط" data-en="Start Mic">شروع ضبط</button>
+      </div>
+      <div class="transcript-box">
+        <div id="liveCommitted" dir="auto"></div>
+        <div id="livePartial" class="partial" dir="auto"></div>
+      </div>
+      <div class="actions-row">
+        <button class="btn" id="copyLiveBtn" data-fa="کپی" data-en="Copy">کپی</button>
+        <button class="btn primary" id="insertLiveBtn" data-fa="درج در صفحه فعال" data-en="Insert into Page">درج در صفحه فعال</button>
+        <button class="btn" id="saveLiveTxtBtn" data-fa="ذخیره TXT" data-en="Save TXT">ذخیره TXT</button>
+        <button class="btn ghost" id="clearLiveBtn" data-fa="پاک کردن" data-en="Clear">پاک کردن</button>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-file">
+      <div class="toolbar">
+        <select id="fileModelSelect"></select>
+        <input type="text" id="fileLangInput" value="fa" placeholder="fa" />
+        <select id="beamSelect">
+          <option value="4" selected>Beam 4</option>
+          <option value="1">Beam 1</option>
+        </select>
+      </div>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="audio/*,video/*,.ogg,.opus,.mp3,.wav,.m4a,.mp4,.webm" hidden />
+        <span data-fa="انتخاب یا رها کردن فایل صوتی / ویس تلگرام (.ogg/.opus)" data-en="Select or drop audio / Telegram voice (.ogg/.opus)">انتخاب یا رها کردن فایل صوتی / ویس تلگرام (.ogg/.opus)</span>
+      </label>
+      <div class="progress-wrap hidden" id="fileProgressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="fileProgressFill"></div></div>
+        <span id="fileProgressPct">0%</span>
+      </div>
+      <textarea class="transcript-textarea" id="fileOutput" dir="auto" readonly placeholder="متن خروجی..."></textarea>
+      <div class="actions-row">
+        <button class="btn" id="copyFileBtn" data-fa="کپی" data-en="Copy">کپی</button>
+        <button class="btn primary" id="insertFileBtn" data-fa="درج در صفحه فعال" data-en="Insert into Page">درج در صفحه فعال</button>
+        <button class="btn" id="saveFileTxtBtn">TXT</button>
+        <button class="btn" id="saveFileSrtBtn">SRT</button>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-models">
+      <div class="toolbar">
+        <label class="btn ghost">
+          <span data-fa="وارد کردن مدل محلی (.tzf / .gz)" data-en="Import Local Model">وارد کردن مدل محلی (.tzf / .gz)</span>
+          <input type="file" id="importInput" accept=".tzf,.gz,.onnx,.tpar" hidden />
+        </label>
+      </div>
+      <div class="progress-wrap hidden" id="dlProgressWrap">
+        <span id="dlLabel">Downloading...</span>
+        <div class="progress-bar"><div class="progress-fill" id="dlFill"></div></div>
+      </div>
+      <div class="models-list" id="modelsList"></div>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+{
+  "base_url": "https://raw.githubusercontent.com/dkaraush/tinyasr/fe093cb214523821999dc66caca0a5ba0d87c07e/models/",
+  "support": {
+    "vad": {
+      "id": "silero_vad",
+      "file": "silero_vad.onnx",
+      "gz_file": "silero_vad.onnx.gz",
+      "size_bytes": 1939865,
+      "required": true,
+      "label": "Silero VAD (Voice Activity Detection)"
+    },
+    "para": {
+      "id": "tinypar",
+      "file": "tinypar.tpar",
+      "gz_file": "tinypar.tpar.gz",
+      "size_bytes": 713031,
+      "required": false,
+      "label": "TinyPar (Auto Paragraph Splitting)"
+    },
+    "lid": {
+      "id": "tinylid",
+      "file": "tinylid.bin",
+      "gz_file": "tinylid.bin.gz",
+      "size_bytes": 3879731,
+      "required": false,
+      "label": "TinyLID (78-Language Identification)"
+    }
+  },
+  "models": [
+    {
+      "id": "fa",
+      "file": "fa.tzf",
+      "gz_file": "fa.tzf.gz",
+      "size_mb": 34.16,
+      "languages": ["fa"],
+      "name_fa": "فارسی (دقت بالا)",
+      "name_en": "Persian (Dedicated)"
+    },
+    {
+      "id": "en-fa",
+      "file": "en-fa.tzf",
+      "gz_file": "en-fa.tzf.gz",
+      "size_mb": 28.72,
+      "languages": ["en", "fa"],
+      "name_fa": "فارسی + انگلیسی (دوزبانه)",
+      "name_en": "English + Persian (Bilingual)"
+    },
+    {
+      "id": "en-es-it-pt",
+      "file": "en-es-it-pt.tzf",
+      "gz_file": "en-es-it-pt.tzf.gz",
+      "size_mb": 30.71,
+      "languages": ["en", "es", "it", "pt"],
+      "name_fa": "انگلیسی، اسپانیایی، ایتالیایی، پرتغالی",
+      "name_en": "English, Spanish, Italian, Portuguese"
+    },
+    {
+      "id": "ar",
+      "file": "ar.tzf",
+      "gz_file": "ar.tzf.gz",
+      "size_mb": 29.84,
+      "languages": ["ar"],
+      "name_fa": "عربی",
+      "name_en": "Arabic"
+    },
+    {
+      "id": "tr-az",
+      "file": "tr-az.tzf",
+      "gz_file": "tr-az.tzf.gz",
+      "size_mb": 29.86,
+      "languages": ["tr", "az"],
+      "name_fa": "ترکی استانبولی و آذربایجانی",
+      "name_en": "Turkish + Azerbaijani"
+    },
+    {
+      "id": "ku",
+      "file": "ku.tzf",
+      "gz_file": "ku.tzf.gz",
+      "size_mb": 35.08,
+      "languages": ["ku", "ckb", "kmr"],
+      "name_fa": "کردی (سورانی و کرمانجی)",
+      "name_en": "Kurdish (Sorani & Kurmanji)"
+    },
+    {
+      "id": "fr-de",
+      "file": "fr-de.tzf",
+      "gz_file": "fr-de.tzf.gz",
+      "size_mb": 30.78,
+      "languages": ["fr", "de"],
+      "name_fa": "فرانسوی و آلمانی",
+      "name_en": "French + German"
+    },
+    {
+      "id": "en-ru-uk",
+      "file": "en-ru-uk.tzf",
+      "gz_file": "en-ru-uk.tzf.gz",
+      "size_mb": 31.85,
+      "languages": ["en", "ru", "uk"],
+      "name_fa": "انگلیسی، روسی، اوکراینی",
+      "name_en": "English, Russian, Ukrainian"
+    },
+    {
+      "id": "hi-mr-ur",
+      "file": "hi-mr-ur.tzf",
+      "gz_file": "hi-mr-ur.tzf.gz",
+      "size_mb": 30.37,
+      "languages": ["hi", "mr", "ur"],
+      "name_fa": "هندی، مراتی، اردو",
+      "name_en": "Hindi, Marathi, Urdu"
+    },
+    {
+      "id": "zh",
+      "file": "zh.tzf",
+      "gz_file": "zh.tzf.gz",
+      "size_mb": 35.52,
+      "languages": ["zh"],
+      "name_fa": "چینی (ماندارین)",
+      "name_en": "Chinese (Mandarin)"
+    },
+    {
+      "id": "ja",
+      "file": "ja.tzf",
+      "gz_file": "ja.tzf.gz",
+      "size_mb": 36.97,
+      "languages": ["ja"],
+      "name_fa": "ژاپنی",
+      "name_en": "Japanese"
+    },
+    {
+      "id": "ko",
+      "file": "ko.tzf",
+      "gz_file": "ko.tzf.gz",
+      "size_mb": 36.02,
+      "languages": ["ko"],
+      "name_fa": "کره‌ای",
+      "name_en": "Korean"
+    },
+    {
+      "id": "tg",
+      "file": "tg.tzf",
+      "gz_file": "tg.tzf.gz",
+      "size_mb": 35.04,
+      "languages": ["tg"],
+      "name_fa": "تاجیکی",
+      "name_en": "Tajik"
+    },
+    {
+      "id": "tk",
+      "file": "tk.tzf",
+      "gz_file": "tk.tzf.gz",
+      "size_mb": 35.07,
+      "languages": ["tk"],
+      "name_fa": "ترکمنی",
+      "name_en": "Turkmen"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+name: Build Windows Desktop & CLI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sparse-checkout tinyasr engine (no models)
+        shell: bash
+        run: |
+          mkdir -p third_party/tinyasr
+          git -C third_party/tinyasr init
+          git -C third_party/tinyasr remote add origin https://github.com/dkaraush/tinyasr.git
+          git -C third_party/tinyasr sparse-checkout init --no-cone
+          git -C third_party/tinyasr sparse-checkout set /src /include /Cargo.toml /LICENSE
+          git -C third_party/tinyasr fetch --depth=1 --filter=blob:none origin fe093cb214523821999dc66caca0a5ba0d87c07e
+          git -C third_party/tinyasr checkout FETCH_HEAD
+
+      - name: Setup Rust (x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/windows
+
+      - name: Generate Windows icons
+        shell: bash
+        run: python scripts/generate_icons.py
+
+      - name: Build Windows GUI & CLI binaries
+        shell: bash
+        run: cargo build --release --manifest-path apps/windows/Cargo.toml --bins
+
+      - name: Package portable Windows x64 archive
+        shell: bash
+        run: |
+          mkdir -p dist/windows-x64
+          cp apps/windows/target/release/minab-transcribe.exe dist/windows-x64/
+          cp apps/windows/target/release/minab-cli.exe dist/windows-x64/
+          cp LICENSE README.md dist/windows-x64/
+          python - <<'EOF'
+          import os, zipfile
+          src = "dist/windows-x64"
+          out = "dist/minab-transcribe-windows-x64.zip"
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for name in sorted(os.listdir(src)):
+                  zf.write(os.path.join(src, name), name)
+          print(f"Created {out} ({os.path.getsize(out)} bytes)")
+          EOF
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: minab-transcribe-windows-x64
+          path: dist/minab-transcribe-windows-x64.zip

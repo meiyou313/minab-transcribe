@@ -1,0 +1,70 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sparse-checkout tinyasr engine (no models)
+        shell: bash
+        run: |
+          mkdir -p third_party/tinyasr
+          git -C third_party/tinyasr init
+          git -C third_party/tinyasr remote add origin https://github.com/dkaraush/tinyasr.git
+          git -C third_party/tinyasr sparse-checkout init --no-cone
+          git -C third_party/tinyasr sparse-checkout set /src /include /Cargo.toml /LICENSE
+          git -C third_party/tinyasr fetch --depth=1 --filter=blob:none origin fe093cb214523821999dc66caca0a5ba0d87c07e
+          git -C third_party/tinyasr checkout FETCH_HEAD
+
+      - name: Setup Rust for Android ABIs
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@cargo-ndk
+
+      - name: Cache Rust JNI build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/android/rust-jni
+
+      - name: Build native JNI libraries (arm64-v8a & armeabi-v7a)
+        shell: bash
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$(ls -d ${ANDROID_HOME}/ndk/* | sort -V | tail -n 1)}"
+          echo "Using NDK: $ANDROID_NDK_HOME"
+          cargo ndk -t arm64-v8a -t armeabi-v7a -o apps/android/app/src/main/jniLibs \
+            build --manifest-path apps/android/rust-jni/Cargo.toml --release
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Assemble Android APK
+        shell: bash
+        run: |
+          gradle -p apps/android assembleDebug --no-daemon
+          mkdir -p dist
+          cp apps/android/app/build/outputs/apk/debug/app-debug.apk dist/minab-transcribe-android.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: minab-transcribe-android
+          path: dist/minab-transcribe-android.apk

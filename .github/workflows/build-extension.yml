@@ -1,0 +1,62 @@
+name: Build Browser Extension (Chrome & Firefox)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sparse-checkout tinyasr engine (no models)
+        shell: bash
+        run: |
+          mkdir -p third_party/tinyasr
+          git -C third_party/tinyasr init
+          git -C third_party/tinyasr remote add origin https://github.com/dkaraush/tinyasr.git
+          git -C third_party/tinyasr sparse-checkout init --no-cone
+          git -C third_party/tinyasr sparse-checkout set /src /include /web/wasm /Cargo.toml /LICENSE
+          git -C third_party/tinyasr fetch --depth=1 --filter=blob:none origin fe093cb214523821999dc66caca0a5ba0d87c07e
+          git -C third_party/tinyasr checkout FETCH_HEAD
+
+      - name: Setup Rust (wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: third_party/tinyasr/web/wasm
+
+      - name: Compile tinyasr WebAssembly binaries
+        shell: bash
+        run: |
+          mkdir -p apps/extension/wasm
+          export CARGO_PROFILE_RELEASE_TRIM_PATHS=all
+          RUSTFLAGS="-C target-feature=+simd128" \
+            cargo build --release --manifest-path third_party/tinyasr/web/wasm/Cargo.toml --target wasm32-unknown-unknown
+          cp third_party/tinyasr/web/wasm/target/wasm32-unknown-unknown/release/tinyasr_web.wasm apps/extension/wasm/tinyasr.wasm
+
+          RUSTFLAGS="-C target-feature=+simd128,+relaxed-simd" \
+            cargo build --release --manifest-path third_party/tinyasr/web/wasm/Cargo.toml --target wasm32-unknown-unknown --target-dir third_party/tinyasr/web/wasm/target/relaxed
+          cp third_party/tinyasr/web/wasm/target/relaxed/wasm32-unknown-unknown/release/tinyasr_web.wasm apps/extension/wasm/tinyasr-relaxed.wasm
+
+      - name: Generate icons & package Chrome + Firefox extensions
+        shell: bash
+        run: |
+          python3 scripts/generate_icons.py
+          python3 apps/extension/scripts/package.py
+
+      - name: Upload extension packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: minab-transcribe-extension
+          path: |
+            dist/minab-transcribe-chrome.zip
+            dist/minab-transcribe-firefox.xpi

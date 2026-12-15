@@ -1,0 +1,21 @@
+[package]
+name = "minab-asr-jni"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "minab_asr"
+crate-type = ["cdylib"]
+
+[dependencies]
+tinyasr = { path = "../../../third_party/tinyasr" }
+jni = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

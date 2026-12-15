@@ -1,0 +1,26 @@
+[package]
+name = "minab-transcribe-windows"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+default-run = "minab-transcribe"
+
+[[bin]]
+name = "minab-transcribe"
+path = "src/main.rs"
+
+[[bin]]
+name = "minab-cli"
+path = "src/bin/minab_cli.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+minab-core = { path = "../../core/minab-core" }
+tinyasr = { path = "../../third_party/tinyasr" }
+tauri = { version = "2", features = [] }
+cpal = "0.15"
+hound = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

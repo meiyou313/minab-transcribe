@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minab Transcribe</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <div>
+          <h1>Minab Transcribe</h1>
+          <span class="subtitle" data-fa="تبدیل گفتار به متن کاملاً آفلاین" data-en="100% Offline Speech-to-Text">تبدیل گفتار به متن کاملاً آفلاین</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-pill" id="modelStatusPill">
+          <span class="dot offline"></span>
+          <span id="modelStatusText">مدلی بارگذاری نشده</span>
+        </div>
+        <button class="btn ghost" id="langToggleBtn" title="Switch UI language">EN / فا</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="live" data-fa="میکروفون زنده" data-en="Live Mic">میکروفون زنده</button>
+      <button class="tab" data-tab="file" data-fa="فایل صوتی و ویدیو" data-en="Audio / Video File">فایل صوتی و ویدیو</button>
+      <button class="tab" data-tab="models" data-fa="مدیریت مدل‌ها" data-en="Models">مدیریت مدل‌ها</button>
+    </nav>
+
+    <main class="panels">
+      <!-- LIVE TAB -->
+      <section class="panel active" id="tab-live">
+        <div class="toolbar">
+          <div class="field-group">
+            <label data-fa="مدل فعال:" data-en="Active Model:">مدل فعال:</label>
+            <select id="liveModelSelect"></select>
+          </div>
+          <div class="field-group">
+            <label data-fa="زبان:" data-en="Language:">زبان:</label>
+            <input type="text" id="liveLangInput" placeholder="fa" value="fa" />
+          </div>
+          <button class="btn primary" id="micBtn" data-fa="شروع ضبط زنده" data-en="Start Live Mic">شروع ضبط زنده</button>
+          <button class="btn ghost" id="clearLiveBtn" data-fa="پاک کردن" data-en="Clear">پاک کردن</button>
+        </div>
+
+        <div class="transcript-card">
+          <div class="transcript-output" id="liveOutput" dir="auto">
+            <span class="placeholder" data-fa="مدل را انتخاب و بارگذاری کنید، سپس دکمه «شروع ضبط زنده» را بزنید..." data-en="Select a model and click Start Live Mic...">مدل را انتخاب و بارگذاری کنید، سپس دکمه «شروع ضبط زنده» را بزنید...</span>
+          </div>
+          <div class="live-partial" id="livePartial" dir="auto"></div>
+        </div>
+
+        <div class="export-bar">
+          <button class="btn" id="copyLiveBtn" data-fa="کپی متن" data-en="Copy Text">کپی متن</button>
+          <button class="btn" id="saveLiveTxtBtn" data-fa="ذخیره TXT" data-en="Save TXT">ذخیره TXT</button>
+          <button class="btn" id="saveLiveSrtBtn" data-fa="ذخیره SRT" data-en="Save SRT">ذخیره SRT</button>
+        </div>
+      </section>
+
+      <!-- FILE TAB -->
+      <section class="panel" id="tab-file">
+        <div class="toolbar">
+          <div class="field-group">
+            <label data-fa="مدل:" data-en="Model:">مدل:</label>
+            <select id="fileModelSelect"></select>
+          </div>
+          <div class="field-group">
+            <label data-fa="زبان:" data-en="Language:">زبان:</label>
+            <input type="text" id="fileLangInput" placeholder="fa" value="fa" />
+          </div>
+          <div class="field-group">
+            <label data-fa="دقت (Beam):" data-en="Beam:">دقت (Beam):</label>
+            <select id="beamSelect">
+              <option value="4" selected>4 (دقیق)</option>
+              <option value="1">1 (سریع)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="audio/*,video/*,.ogg,.opus,.mp3,.wav,.m4a,.mp4,.webm,.flac" hidden />
+          <div class="dropzone-title" data-fa="فایل صوتی، ویس تلگرام (.ogg/.opus) یا ویدیو را اینجا رها کنید یا کلیک کنید" data-en="Drop audio, Telegram voice (.ogg/.opus), or video here, or click to select">فایل صوتی، ویس تلگرام (.ogg/.opus) یا ویدیو را اینجا رها کنید یا کلیک کنید</div>
+          <div class="dropzone-sub" id="fileInfoText">MP3, OGG, OPUS, WAV, M4A, MP4, WebM</div>
+        </div>
+
+        <div class="progress-wrap hidden" id="fileProgressWrap">
+          <div class="progress-bar"><div class="progress-fill" id="fileProgressFill"></div></div>
+          <span id="fileProgressLabel">0%</span>
+        </div>
+
+        <div class="transcript-card">
+          <textarea class="transcript-textarea" id="fileOutput" dir="auto" readonly placeholder="خروجی متن اینجا نمایش داده می‌شود..."></textarea>
+        </div>
+
+        <div class="export-bar">
+          <button class="btn" id="copyFileBtn" data-fa="کپی متن" data-en="Copy Text">کپی متن</button>
+          <button class="btn" id="saveFileTxtBtn" data-fa="ذخیره TXT" data-en="Save TXT">ذخیره TXT</button>
+          <button class="btn" id="saveFileSrtBtn" data-fa="ذخیره SRT" data-en="Save SRT">ذخیره SRT</button>
+          <button class="btn" id="saveFileVttBtn" data-fa="ذخیره VTT" data-en="Save VTT">ذخیره VTT</button>
+          <span class="meta-info" id="fileMetaInfo"></span>
+        </div>
+      </section>
+
+      <!-- MODELS TAB -->
+      <section class="panel" id="tab-models">
+        <div class="toolbar">
+          <div class="field-group grow">
+            <span class="muted" id="modelsDirLabel">...</span>
+          </div>
+          <label class="btn ghost">
+            <span data-fa="وارد کردن فایل مدل محلی (.tzf / .gz)" data-en="Import Local Model (.tzf / .gz)">وارد کردن فایل مدل محلی (.tzf / .gz)</span>
+            <input type="file" id="importModelInput" accept=".tzf,.gz,.onnx,.tpar" hidden />
+          </label>
+          <button class="btn ghost" id="refreshModelsBtn" data-fa="بروزرسانی" data-en="Refresh">بروزرسانی</button>
+        </div>
+
+        <div class="download-banner hidden" id="downloadBanner">
+          <span id="downloadBannerText">در حال دانلود...</span>
+          <div class="progress-bar"><div class="progress-fill" id="downloadProgressFill"></div></div>
+        </div>
+
+        <div class="models-grid" id="modelsGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

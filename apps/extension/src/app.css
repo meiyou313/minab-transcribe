@@ -1,0 +1,111 @@
+:root {
+  --bg: #0b1117;
+  --surface: #121b24;
+  --surface2: #192531;
+  --border: #253445;
+  --text: #e8eef4;
+  --muted: #8ea0b3;
+  --accent: #14b8a6;
+  --danger: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.popup-body { min-height: auto; width: 330px; padding: 14px; }
+.popup-card { display: flex; flex-direction: column; gap: 12px; }
+.popup-actions { display: flex; flex-direction: column; gap: 8px; }
+
+.app {
+  max-width: 920px;
+  margin: 0 auto;
+  height: 100vh;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.brand-row { display: flex; align-items: center; gap: 10px; }
+.logo-dot {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, #0d7694, #10b981);
+}
+h1 { font-size: 16px; }
+h2 { font-size: 15px; }
+.muted { font-size: 12px; color: var(--muted); }
+.top-btns { display: flex; gap: 6px; }
+
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.tab {
+  background: transparent; color: var(--muted); border: 1px solid transparent;
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+}
+.tab.active { background: var(--surface2); color: var(--text); border-color: var(--border); }
+
+.panel { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 10px; }
+.panel.active { display: flex; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 8px 10px; border-radius: 10px;
+}
+
+select, input[type="text"] {
+  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 8px; font-size: 12px;
+}
+input[type="text"] { width: 76px; }
+
+.btn {
+  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #052220; }
+.btn.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.transcript-box, .transcript-textarea {
+  flex: 1; min-height: 160px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; overflow-y: auto; font-size: 15px; line-height: 1.8;
+  color: var(--text); font-family: inherit; resize: none;
+}
+
+.partial { color: #5eead4; margin-top: 6px; }
+.actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.dropzone {
+  border: 2px dashed var(--border); background: var(--surface); border-radius: 10px;
+  padding: 16px; text-align: center; cursor: pointer; font-size: 13px;
+}
+.dropzone:hover { border-color: var(--accent); }
+
+.progress-wrap {
+  display: flex; align-items: center; gap: 10px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+}
+.progress-bar { flex: 1; height: 7px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+.progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #0d7694, #10b981); }
+
+.models-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.model-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+}
+.model-title { font-size: 13px; font-weight: 700; }
+.model-meta { font-size: 11px; color: var(--muted); }
+.hidden { display: none !important; }
+.toast {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; border: 1px solid var(--accent); padding: 8px 14px;
+  border-radius: 8px; font-size: 12px;
+}

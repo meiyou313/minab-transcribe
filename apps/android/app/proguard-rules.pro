@@ -1,0 +1,1 @@
+-keep class io.github.meiyou313.minabtranscribe.asr.** { *; }
