@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Minab Transcribe — Offline Speech to Text",
   "short_name": "Minab Transcribe",
-  "version": "0.1.0",
-  "description": "100% offline speech-to-text & live dictation powered by tinyasr WebAssembly. Supports Persian, English, and 70+ languages.",
+  "version": "0.1.1",
+  "description": "100% offline speech-to-text & live browser dictation powered by tinyasr WebAssembly. Supports 75 languages.",
   "browser_specific_settings": {
     "gecko": {
       "id": "minab-transcribe@meiyou313.github.io",
@@ -35,6 +35,14 @@
   "background": {
     "scripts": ["src/background.js"]
   },
+  "commands": {
+    "toggle-dictation": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Toggle live speech dictation into the active webpage input"
+    }
+  },
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -43,7 +51,8 @@
     "scripting"
   ],
   "host_permissions": [
-    "https://raw.githubusercontent.com/*"
+    "https://raw.githubusercontent.com/*",
+    "https://api.github.com/*"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"

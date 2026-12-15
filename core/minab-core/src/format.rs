@@ -18,6 +18,60 @@ pub fn format_text(words: &[WordDto]) -> String {
     out.trim().to_string()
 }
 
+/// Lightweight Persian typography normalizer (Arabic forms -> Persian, common ZWNJ half-spaces).
+pub fn normalize_persian(input: &str) -> String {
+    if input.is_empty() {
+        return String::new();
+    }
+    let unified: String = input
+        .chars()
+        .map(|c| match c {
+            'ي' | 'ى' => 'ی',
+            'ك' => 'ک',
+            'ة' => 'ه',
+            '٠' => '۰',
+            '١' => '۱',
+            '٢' => '۲',
+            '٣' => '۳',
+            '٤' => '۴',
+            '٥' => '۵',
+            '٦' => '۶',
+            '٧' => '۷',
+            '٨' => '۸',
+            '٩' => '۹',
+            _ => c,
+        })
+        .collect();
+
+    let tokens: Vec<&str> = unified.split(' ').collect();
+    let mut out: Vec<String> = Vec::with_capacity(tokens.len());
+    const ZWNJ: char = '\u{200C}';
+
+    for tok in tokens {
+        if let Some(prev) = out.last_mut() {
+            if (*prev == "می" || *prev == "نمی") && !tok.is_empty() {
+                prev.push(ZWNJ);
+                prev.push_str(tok);
+                continue;
+            }
+            if matches!(tok, "ها" | "های" | "هایی" | "هایم" | "هایت" | "هایش" | "تر" | "تری" | "ترین")
+                && prev.chars().last().is_some_and(is_persian_letter)
+            {
+                prev.push(ZWNJ);
+                prev.push_str(tok);
+                continue;
+            }
+        }
+        out.push(tok.to_string());
+    }
+
+    out.join(" ")
+}
+
+fn is_persian_letter(c: char) -> bool {
+    ('\u{0621}'..='\u{06CC}').contains(&c) || c == 'گ' || c == 'چ' || c == 'پ' || c == 'ژ'
+}
+
 fn fmt_srt_time(seconds: f32) -> String {
     let ms_total = (seconds.max(0.0) * 1000.0).round() as u64;
     let h = ms_total / 3_600_000;

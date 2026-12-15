@@ -18,6 +18,7 @@ jobs:
 
   android:
     uses: ./.github/workflows/build-android.yml
+    secrets: inherit
 
   publish:
     needs: [extension, windows, android]
@@ -55,9 +56,10 @@ jobs:
           print(text if text else f"Release {ver}")
           EOF
           gh release create "$TAG" \
-            artifacts/minab-transcribe-windows-x64/minab-transcribe-windows-x64.zip \
-            artifacts/minab-transcribe-android/minab-transcribe-android.apk \
-            artifacts/minab-transcribe-extension/minab-transcribe-chrome.zip \
-            artifacts/minab-transcribe-extension/minab-transcribe-firefox.xpi \
+            "artifacts/minab-transcribe-windows-x64/minab-transcribe-${VERSION}-windows-x64-setup.exe" \
+            "artifacts/minab-transcribe-windows-x64/minab-transcribe-${VERSION}-windows-x64-portable.zip" \
+            "artifacts/minab-transcribe-android/minab-transcribe-${VERSION}-android.apk" \
+            "artifacts/minab-transcribe-extension/minab-transcribe-${VERSION}-chrome.zip" \
+            "artifacts/minab-transcribe-extension/minab-transcribe-${VERSION}-firefox.xpi" \
             --title "Minab Transcribe $TAG" \
             --notes-file /tmp/release-notes.md

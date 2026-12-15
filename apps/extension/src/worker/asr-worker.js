@@ -2,6 +2,8 @@ let ex = null;
 const loadedModels = new Map();
 let activeSession = 0;
 let activeModel = 0;
+let lidHandle = 0;
+let fileCancelFlag = false;
 
 function memU8() {
   return new Uint8Array(ex.memory.buffer);
@@ -22,8 +24,7 @@ function allocBytes(bytes) {
 }
 
 function allocCString(str) {
-  const bytes = new TextEncoder().encode(str + "\0");
-  return allocBytes(bytes);
+  return allocBytes(new TextEncoder().encode(str + "\0"));
 }
 
 function freeBuf([ptr, len]) {
@@ -47,9 +48,7 @@ async function initWasm(relaxedBytes, standardBytes) {
   }
   const mod = await WebAssembly.compile(wasmBytes);
   const inst = await WebAssembly.instantiate(mod, {
-    env: {
-      now: () => performance.now() / 1000
-    }
+    env: { now: () => performance.now() / 1000 }
   });
   ex = inst.exports;
   const ver = typeof ex.tinyasr_version === "function" ? ex.tinyasr_version() : 9;
@@ -57,10 +56,13 @@ async function initWasm(relaxedBytes, standardBytes) {
 }
 
 function loadModel(modelId, asrBuf, vadBuf, paraBuf) {
-  if (!ex) throw new Error("WASM is not initialized");
+  if (!ex) throw new Error("WASM not initialized");
   if (loadedModels.has(modelId)) {
     activeModel = loadedModels.get(modelId);
-    postMessage({ type: "model_loaded", modelId });
+    const count = ex.tinyasr_lang_count(activeModel);
+    const langs = [];
+    for (let i = 0; i < count; i++) langs.push(readCString(ex.tinyasr_lang(activeModel, i)));
+    postMessage({ type: "model_loaded", modelId, langs });
     return;
   }
 
@@ -74,9 +76,7 @@ function loadModel(modelId, asrBuf, vadBuf, paraBuf) {
   const errMsg = readCString(errPtr);
   ex.tinyasr_dealloc(errPtr, 256);
 
-  if (!m) {
-    throw new Error(errMsg || `Failed to load ${modelId}`);
-  }
+  if (!m) throw new Error(errMsg || `Failed to load ${modelId}`);
 
   if (paraBuf) {
     const p = allocBytes(new Uint8Array(paraBuf));
@@ -91,11 +91,46 @@ function loadModel(modelId, asrBuf, vadBuf, paraBuf) {
 
   const langCount = ex.tinyasr_lang_count(m);
   const langs = [];
-  for (let i = 0; i < langCount; i++) {
-    langs.push(readCString(ex.tinyasr_lang(m, i)));
-  }
-
+  for (let i = 0; i < langCount; i++) langs.push(readCString(ex.tinyasr_lang(m, i)));
   postMessage({ type: "model_loaded", modelId, langs });
+}
+
+function identifyLanguage(pcm, lidBuf, vadBuf) {
+  if (!ex || typeof ex.tinylid_load !== "function") {
+    throw new Error("TinyLID export unavailable in WASM");
+  }
+  if (!lidHandle && lidBuf) {
+    const lb = new Uint8Array(lidBuf);
+    const p = ex.tinylid_alloc(lb.length);
+    memU8().set(lb, p);
+    lidHandle = ex.tinylid_load(p, lb.length);
+    ex.tinylid_dealloc(p, lb.length);
+    if (lidHandle && vadBuf && typeof ex.tinylid_set_vad === "function") {
+      const vb = new Uint8Array(vadBuf);
+      const vp = ex.tinylid_alloc(vb.length);
+      memU8().set(vb, vp);
+      ex.tinylid_set_vad(lidHandle, vp, vb.length);
+      ex.tinylid_dealloc(vp, vb.length);
+    }
+  }
+  if (!lidHandle) throw new Error("TinyLID model not loaded");
+
+  const n = ex.tinylid_num_languages(lidHandle);
+  const aPtr = ex.tinylid_alloc(pcm.length * 4);
+  new Float32Array(ex.memory.buffer, aPtr, pcm.length).set(pcm);
+  const outPtr = ex.tinylid_alloc(n * 4);
+  const rc = ex.tinylid_predict(lidHandle, aPtr, pcm.length, 16000, 0, outPtr);
+  const probs = new Float32Array(ex.memory.buffer, outPtr, n).slice();
+  ex.tinylid_dealloc(aPtr, pcm.length * 4);
+  ex.tinylid_dealloc(outPtr, n * 4);
+  if (rc !== 0) throw new Error("Language identification failed");
+
+  const ranked = [];
+  for (let i = 0; i < n; i++) {
+    ranked.push({ lang: readCString(ex.tinylid_language(lidHandle, i)), probability: probs[i] });
+  }
+  ranked.sort((a, b) => b.probability - a.probability);
+  postMessage({ type: "lid_result", guesses: ranked.slice(0, 3) });
 }
 
 function startSession(modelId, langsStr, beam) {
@@ -137,6 +172,7 @@ function finishSession() {
 }
 
 function transcribeFile(modelId, pcm, langsStr, beam) {
+  fileCancelFlag = false;
   const m = loadedModels.get(modelId) || activeModel;
   if (!m) throw new Error("Load a model first");
 
@@ -147,7 +183,7 @@ function transcribeFile(modelId, pcm, langsStr, beam) {
   if (!f) throw new Error("Failed to create file transcriber");
 
   const wordsAll = [];
-  for (let r; (r = ex.tinyasr_file_next(f)); ) {
+  for (let r; !fileCancelFlag && (r = ex.tinyasr_file_next(f)); ) {
     const piece = JSON.parse(readCString(r));
     wordsAll.push(...piece);
     const progress = ex.tinyasr_file_progress(f);
@@ -162,6 +198,7 @@ function transcribeFile(modelId, pcm, langsStr, beam) {
     type: "file_done",
     words: wordsAll,
     lang,
+    cancelled: fileCancelFlag,
     durationSec: pcm.length / 16000,
     elapsedSec: elapsed
   });
@@ -170,19 +207,14 @@ function transcribeFile(modelId, pcm, langsStr, beam) {
 self.onmessage = async (e) => {
   const m = e.data;
   try {
-    if (m.type === "init") {
-      await initWasm(m.relaxed, m.standard);
-    } else if (m.type === "load_model") {
-      loadModel(m.modelId, m.asr, m.vad, m.para);
-    } else if (m.type === "start_session") {
-      startSession(m.modelId, m.langs, m.beam);
-    } else if (m.type === "push") {
-      pushAudio(m.pcm);
-    } else if (m.type === "finish_session") {
-      finishSession();
-    } else if (m.type === "transcribe_file") {
-      transcribeFile(m.modelId, m.pcm, m.langs, m.beam);
-    }
+    if (m.type === "init") await initWasm(m.relaxed, m.standard);
+    else if (m.type === "load_model") loadModel(m.modelId, m.asr, m.vad, m.para);
+    else if (m.type === "identify_lang") identifyLanguage(m.pcm, m.lid, m.vad);
+    else if (m.type === "start_session") startSession(m.modelId, m.langs, m.beam);
+    else if (m.type === "push") pushAudio(m.pcm);
+    else if (m.type === "finish_session") finishSession();
+    else if (m.type === "transcribe_file") transcribeFile(m.modelId, m.pcm, m.langs, m.beam);
+    else if (m.type === "cancel_file") fileCancelFlag = true;
   } catch (err) {
     postMessage({ type: "error", message: String(err?.message || err) });
   }

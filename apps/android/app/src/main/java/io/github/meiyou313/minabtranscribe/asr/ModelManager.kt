@@ -6,10 +6,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.GZIPInputStream
 
 data class ModelEntry(
@@ -18,6 +20,7 @@ data class ModelEntry(
     val gzFile: String,
     val sizeMb: Double,
     val languages: List<String>,
+    val flags: String,
     val nameFa: String,
     val nameEn: String,
     val installed: Boolean = false
@@ -32,45 +35,61 @@ data class DownloadProgress(
 
 class ModelManager(private val context: Context) {
     companion object {
-        private const val BASE_URL =
-            "https://raw.githubusercontent.com/dkaraush/tinyasr/fe093cb214523821999dc66caca0a5ba0d87c07e/models/"
         const val VAD_FILE = "silero_vad.onnx"
         const val VAD_GZ = "silero_vad.onnx.gz"
         const val PARA_FILE = "tinypar.tpar"
         const val PARA_GZ = "tinypar.tpar.gz"
-
-        val CATALOG = listOf(
-            ModelEntry("fa", "fa.tzf", "fa.tzf.gz", 34.16, listOf("fa"), "فارسی (دقت بالا)", "Persian (Dedicated)"),
-            ModelEntry("en-fa", "en-fa.tzf", "en-fa.tzf.gz", 28.72, listOf("en", "fa"), "فارسی + انگلیسی (دوزبانه)", "English + Persian"),
-            ModelEntry("en-es-it-pt", "en-es-it-pt.tzf", "en-es-it-pt.tzf.gz", 30.71, listOf("en", "es", "it", "pt"), "انگلیسی، اسپانیایی، ایتالیایی، پرتغالی", "English, Spanish, Italian, Portuguese"),
-            ModelEntry("ar", "ar.tzf", "ar.tzf.gz", 29.84, listOf("ar"), "عربی", "Arabic"),
-            ModelEntry("tr-az", "tr-az.tzf", "tr-az.tzf.gz", 29.86, listOf("tr", "az"), "ترکی و آذربایجانی", "Turkish + Azerbaijani"),
-            ModelEntry("ku", "ku.tzf", "ku.tzf.gz", 35.08, listOf("ku", "ckb", "kmr"), "کردی (سورانی و کرمانجی)", "Kurdish"),
-            ModelEntry("fr-de", "fr-de.tzf", "fr-de.tzf.gz", 30.78, listOf("fr", "de"), "فرانسوی و آلمانی", "French + German"),
-            ModelEntry("en-ru-uk", "en-ru-uk.tzf", "en-ru-uk.tzf.gz", 31.85, listOf("en", "ru", "uk"), "انگلیسی، روسی، اوکراینی", "English, Russian, Ukrainian"),
-            ModelEntry("hi-mr-ur", "hi-mr-ur.tzf", "hi-mr-ur.tzf.gz", 30.37, listOf("hi", "mr", "ur"), "هندی، مراتی، اردو", "Hindi, Marathi, Urdu"),
-            ModelEntry("zh", "zh.tzf", "zh.tzf.gz", 35.52, listOf("zh"), "چینی", "Chinese"),
-            ModelEntry("ja", "ja.tzf", "ja.tzf.gz", 36.97, listOf("ja"), "ژاپنی", "Japanese"),
-            ModelEntry("ko", "ko.tzf", "ko.tzf.gz", 36.02, listOf("ko"), "کره‌ای", "Korean")
-        )
+        const val LID_ID = "tinylid"
+        const val LID_FILE = "tinylid.bin"
+        const val LID_GZ = "tinylid.bin.gz"
     }
 
+    private val baseUrl: String
+    private val catalog: List<ModelEntry>
     val modelsDir: File = File(context.filesDir, "models").apply { mkdirs() }
+    private val cancelFlag = AtomicBoolean(false)
 
     private val _models = MutableStateFlow<List<ModelEntry>>(emptyList())
     val models: StateFlow<List<ModelEntry>> = _models
+
+    private val _lidInstalled = MutableStateFlow(false)
+    val lidInstalled: StateFlow<Boolean> = _lidInstalled
 
     private val _progress = MutableStateFlow(DownloadProgress())
     val progress: StateFlow<DownloadProgress> = _progress
 
     init {
+        val raw = context.assets.open("models-catalog.json").bufferedReader().use { it.readText() }
+        val root = JSONObject(raw)
+        baseUrl = root.getString("base_url")
+        val arr = root.getJSONArray("models")
+        val list = ArrayList<ModelEntry>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val langsArr = o.getJSONArray("languages")
+            val langs = (0 until langsArr.length()).map { langsArr.getString(it) }
+            list.add(
+                ModelEntry(
+                    id = o.getString("id"),
+                    file = o.getString("file"),
+                    gzFile = o.getString("gz_file"),
+                    sizeMb = o.getDouble("size_mb"),
+                    languages = langs,
+                    flags = o.optString("flags", ""),
+                    nameFa = o.getString("name_fa"),
+                    nameEn = o.getString("name_en")
+                )
+            )
+        }
+        catalog = list
         refresh()
     }
 
     fun refresh() {
-        _models.value = CATALOG.map { entry ->
+        _models.value = catalog.map { entry ->
             entry.copy(installed = isInstalled(entry.file))
         }
+        _lidInstalled.value = isInstalled(LID_FILE)
     }
 
     fun isInstalled(fileName: String): Boolean {
@@ -80,7 +99,33 @@ class ModelManager(private val context: Context) {
 
     fun modelFile(fileName: String): File = File(modelsDir, fileName)
 
+    fun cancelDownload() {
+        cancelFlag.set(true)
+    }
+
+    suspend fun downloadLid() = withContext(Dispatchers.IO) {
+        cancelFlag.set(false)
+        try {
+            if (!isInstalled(VAD_FILE)) {
+                downloadAndGunzip(VAD_GZ, VAD_FILE, "Silero VAD")
+            }
+            if (!isInstalled(LID_FILE)) {
+                downloadAndGunzip(LID_GZ, LID_FILE, "TinyLID")
+            }
+            refresh()
+        } finally {
+            _progress.value = DownloadProgress(active = false)
+        }
+    }
+
+    fun deleteLid() {
+        val f = modelFile(LID_FILE)
+        if (f.exists()) f.delete()
+        refresh()
+    }
+
     suspend fun downloadModel(entry: ModelEntry) = withContext(Dispatchers.IO) {
+        cancelFlag.set(false)
         try {
             if (!isInstalled(VAD_FILE)) {
                 downloadAndGunzip(VAD_GZ, VAD_FILE, "Silero VAD")
@@ -123,7 +168,8 @@ class ModelManager(private val context: Context) {
     }
 
     private fun downloadAndGunzip(gzName: String, outName: String, label: String) {
-        val url = URL(BASE_URL + gzName)
+        if (cancelFlag.get()) error("Download cancelled")
+        val url = URL(baseUrl + gzName)
         val conn = (url.openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 60_000
@@ -138,6 +184,10 @@ class ModelManager(private val context: Context) {
                 val buf = ByteArray(64 * 1024)
                 var readTotal = 0L
                 while (true) {
+                    if (cancelFlag.get()) {
+                        gzTmp.delete()
+                        error("Download cancelled")
+                    }
                     val n = input.read(buf)
                     if (n <= 0) break
                     out.write(buf, 0, n)

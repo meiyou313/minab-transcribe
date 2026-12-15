@@ -1,10 +1,42 @@
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{Sample, SampleFormat};
 use minab_core::{LiveEventDto, LiveSession};
+use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::JoinHandle;
 use tauri::{AppHandle, Emitter};
+
+#[derive(Clone, Serialize)]
+pub struct AudioDeviceDto {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+}
+
+pub fn list_audio_devices() -> Vec<AudioDeviceDto> {
+    let mut out = Vec::new();
+    let host = cpal::default_host();
+    if let Ok(devices) = host.input_devices() {
+        for dev in devices {
+            if let Ok(name) = dev.name() {
+                out.push(AudioDeviceDto {
+                    id: format!("mic:{name}"),
+                    name,
+                    kind: "mic".to_string(),
+                });
+            }
+        }
+    }
+    if host.default_output_device().is_some() {
+        out.push(AudioDeviceDto {
+            id: "system:default".to_string(),
+            name: "System Audio (WASAPI Loopback)".to_string(),
+            kind: "system".to_string(),
+        });
+    }
+    out
+}
 
 pub struct MicCapture {
     stop_flag: Arc<AtomicBool>,
@@ -13,14 +45,38 @@ pub struct MicCapture {
 }
 
 impl MicCapture {
-    pub fn start(app: AppHandle, mut session: LiveSession) -> Result<Self, String> {
+    pub fn start(
+        app: AppHandle,
+        session: LiveSession,
+        source_mode: &str,
+        device_name: Option<&str>,
+    ) -> Result<Self, String> {
         let host = cpal::default_host();
-        let device = host
-            .default_input_device()
-            .ok_or_else(|| "No default microphone device found".to_string())?;
-        let supported = device
-            .default_input_config()
-            .map_err(|e| format!("Failed to read mic config: {e}"))?;
+
+        let (device, supported) = if source_mode == "system" {
+            let out_dev = host
+                .default_output_device()
+                .ok_or_else(|| "No default audio output device for system loopback".to_string())?;
+            let cfg = out_dev
+                .default_output_config()
+                .map_err(|e| format!("Failed to read output audio config: {e}"))?;
+            (out_dev, cfg)
+        } else {
+            let dev = if let Some(wanted) = device_name.filter(|s| !s.is_empty()) {
+                host.input_devices()
+                    .ok()
+                    .and_then(|mut list| list.find(|d| d.name().ok().as_deref() == Some(wanted)))
+                    .or_else(|| host.default_input_device())
+            } else {
+                host.default_input_device()
+            }
+            .ok_or_else(|| "No microphone device found".to_string())?;
+
+            let cfg = dev
+                .default_input_config()
+                .map_err(|e| format!("Failed to read mic config: {e}"))?;
+            (dev, cfg)
+        };
 
         let sample_rate = supported.sample_rate().0;
         let channels = supported.channels() as usize;
@@ -34,13 +90,12 @@ impl MicCapture {
         let session_for_worker = Arc::clone(&session_holder);
 
         let worker = std::thread::spawn(move || {
-            let err_fn = |err| eprintln!("Mic stream error: {err}");
+            let err_fn = |err| eprintln!("Audio stream error: {err}");
             let stream_res = match sample_format {
                 SampleFormat::F32 => device.build_input_stream(
                     &config,
                     move |data: &[f32], _| {
-                        let mono = to_mono_f32(data, channels);
-                        let _ = audio_tx.send(mono);
+                        let _ = audio_tx.send(to_mono_f32(data, channels));
                     },
                     err_fn,
                     None,
@@ -49,8 +104,7 @@ impl MicCapture {
                     &config,
                     move |data: &[i16], _| {
                         let floats: Vec<f32> = data.iter().map(|s| s.to_sample::<f32>()).collect();
-                        let mono = to_mono_f32(&floats, channels);
-                        let _ = audio_tx.send(mono);
+                        let _ = audio_tx.send(to_mono_f32(&floats, channels));
                     },
                     err_fn,
                     None,
@@ -59,8 +113,7 @@ impl MicCapture {
                     &config,
                     move |data: &[u16], _| {
                         let floats: Vec<f32> = data.iter().map(|s| s.to_sample::<f32>()).collect();
-                        let mono = to_mono_f32(&floats, channels);
-                        let _ = audio_tx.send(mono);
+                        let _ = audio_tx.send(to_mono_f32(&floats, channels));
                     },
                     err_fn,
                     None,
@@ -68,7 +121,7 @@ impl MicCapture {
                 other => {
                     let _ = app.emit(
                         "live-error",
-                        format!("Unsupported mic sample format: {other:?}"),
+                        format!("Unsupported sample format: {other:?}"),
                     );
                     return;
                 }
@@ -77,13 +130,13 @@ impl MicCapture {
             let stream = match stream_res {
                 Ok(s) => s,
                 Err(e) => {
-                    let _ = app.emit("live-error", format!("Failed to open mic stream: {e}"));
+                    let _ = app.emit("live-error", format!("Failed to open audio stream: {e}"));
                     return;
                 }
             };
 
             if let Err(e) = stream.play() {
-                let _ = app.emit("live-error", format!("Failed to start mic capture: {e}"));
+                let _ = app.emit("live-error", format!("Failed to start audio capture: {e}"));
                 return;
             }
 
@@ -98,6 +151,9 @@ impl MicCapture {
                         } else {
                             tinyasr::lid::resample(&mono, sample_rate, 16_000)
                         };
+                        let rms = compute_rms(&resampled);
+                        let _ = app.emit("audio-level", (rms * 5.0).clamp(0.0, 1.0));
+
                         buf_16k.extend_from_slice(&resampled);
 
                         while buf_16k.len() >= chunk_size {
@@ -115,6 +171,7 @@ impl MicCapture {
             }
 
             drop(stream);
+            let _ = app.emit("audio-level", 0.0f32);
 
             if !buf_16k.is_empty() {
                 let remaining = std::mem::take(&mut buf_16k);
@@ -145,6 +202,14 @@ impl MicCapture {
             (Vec::new(), String::new())
         }
     }
+}
+
+fn compute_rms(samples: &[f32]) -> f32 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    let sum: f32 = samples.iter().map(|s| s * s).sum();
+    (sum / samples.len() as f32).sqrt()
 }
 
 fn to_mono_f32(samples: &[f32], channels: usize) -> Vec<f32> {

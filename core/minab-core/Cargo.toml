@@ -1,9 +1,9 @@
 [package]
 name = "minab-core"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
-description = "Shared offline speech-to-text engine and model manager for Minab Transcribe"
+description = "Shared offline speech-to-text engine, catalog, history, logging, and updater for Minab Transcribe"
 
 [dependencies]
 tinyasr = { path = "../../third_party/tinyasr" }

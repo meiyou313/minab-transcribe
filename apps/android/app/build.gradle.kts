@@ -12,20 +12,41 @@ android {
         applicationId = "io.github.meiyou313.minabtranscribe"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 
+    val ksFile = System.getenv("ANDROID_KEYSTORE_FILE")
+    val ksPass = System.getenv("ANDROID_KEYSTORE_PASS")
+    val ksAlias = System.getenv("ANDROID_KEY_ALIAS")
+
+    signingConfigs {
+        if (!ksFile.isNullOrBlank() && !ksPass.isNullOrBlank() && !ksAlias.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(ksFile)
+                storeType = "PKCS12"
+                storePassword = ksPass
+                keyAlias = ksAlias
+                keyPassword = ksPass
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            val relSigning = signingConfigs.findByName("release")
+            if (relSigning != null) {
+                signingConfig = relSigning
+            }
         }
     }
 
@@ -57,6 +78,5 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }

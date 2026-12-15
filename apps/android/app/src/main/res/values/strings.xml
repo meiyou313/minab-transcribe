@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Minab Transcribe</string>
+    <string name="ime_name">Minab Voice Keyboard (Offline)</string>
 </resources>

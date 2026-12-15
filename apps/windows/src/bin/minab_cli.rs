@@ -183,7 +183,7 @@ fn main() {
         .map(str::to_string)
         .collect();
 
-    let res = engine.transcribe_pcm(&pcm, &langs, beam, |p, _| {
+    let res = engine.transcribe_pcm(&pcm, &langs, beam, None, |p, _| {
         eprint!("\rProgress: {:.0}%", p * 100.0);
     });
     eprintln!("\rDone in {:.2}s (audio {:.2}s, lang: {})", res.elapsed_sec, res.duration_sec, res.lang);

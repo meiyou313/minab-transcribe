@@ -23,7 +23,6 @@ jobs:
           MSYS_NO_PATHCONV=1 git -C third_party/tinyasr sparse-checkout set src include web/wasm Cargo.toml LICENSE
           git -C third_party/tinyasr fetch --depth=1 --filter=blob:none origin fe093cb214523821999dc66caca0a5ba0d87c07e
           git -C third_party/tinyasr checkout FETCH_HEAD
-          ls -la third_party/tinyasr
 
       - name: Setup Rust (wasm32-unknown-unknown)
         uses: dtolnay/rust-toolchain@stable
@@ -47,9 +46,10 @@ jobs:
             cargo build --release --manifest-path third_party/tinyasr/web/wasm/Cargo.toml --target wasm32-unknown-unknown --target-dir third_party/tinyasr/web/wasm/target/relaxed
           cp third_party/tinyasr/web/wasm/target/relaxed/wasm32-unknown-unknown/release/tinyasr_web.wasm apps/extension/wasm/tinyasr-relaxed.wasm
 
-      - name: Generate icons & package Chrome + Firefox extensions
+      - name: Sync catalogs, fetch Vazirmatn, generate icons & package extensions
         shell: bash
         run: |
+          python3 scripts/sync_assets.py
           python3 scripts/generate_icons.py
           python3 apps/extension/scripts/package.py
 
@@ -58,5 +58,5 @@ jobs:
         with:
           name: minab-transcribe-extension
           path: |
-            dist/minab-transcribe-chrome.zip
-            dist/minab-transcribe-firefox.xpi
+            dist/minab-transcribe-0.1.1-chrome.zip
+            dist/minab-transcribe-0.1.1-firefox.xpi

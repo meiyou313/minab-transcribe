@@ -23,25 +23,37 @@ jobs:
           MSYS_NO_PATHCONV=1 git -C third_party/tinyasr sparse-checkout set src include Cargo.toml LICENSE
           git -C third_party/tinyasr fetch --depth=1 --filter=blob:none origin fe093cb214523821999dc66caca0a5ba0d87c07e
           git -C third_party/tinyasr checkout FETCH_HEAD
-          ls -la third_party/tinyasr
 
       - name: Setup Rust (x86_64-pc-windows-msvc)
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Node.js for Tauri NSIS bundler
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/windows
 
-      - name: Generate Windows icons
+      - name: Sync catalogs, fetch Vazirmatn & generate Windows icons
         shell: bash
-        run: python scripts/generate_icons.py
+        run: |
+          python scripts/sync_assets.py
+          python scripts/generate_icons.py
 
-      - name: Build Windows GUI & CLI binaries
+      - name: Build portable Windows GUI & CLI binaries
         shell: bash
         run: cargo build --release --manifest-path apps/windows/Cargo.toml --bins
 
-      - name: Package portable Windows x64 archive
+      - name: Build NSIS Windows Installer
+        shell: bash
+        run: |
+          cd apps/windows
+          npx --yes @tauri-apps/cli@2 build --bundles nsis --no-sign
+
+      - name: Package Windows Portable ZIP and Installer EXE
         shell: bash
         run: |
           mkdir -p dist/windows-x64
@@ -49,17 +61,24 @@ jobs:
           cp apps/windows/target/release/minab-cli.exe dist/windows-x64/
           cp LICENSE README.md dist/windows-x64/
           python - <<'EOF'
-          import os, zipfile
+          import glob, os, shutil, zipfile
           src = "dist/windows-x64"
-          out = "dist/minab-transcribe-windows-x64.zip"
-          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+          out_zip = "dist/minab-transcribe-0.1.1-windows-x64-portable.zip"
+          with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
               for name in sorted(os.listdir(src)):
                   zf.write(os.path.join(src, name), name)
-          print(f"Created {out} ({os.path.getsize(out)} bytes)")
+          print(f"Created {out_zip} ({os.path.getsize(out_zip)} bytes)")
+          installers = glob.glob("apps/windows/target/release/bundle/nsis/*.exe")
+          assert installers, "No NSIS installer found!"
+          out_exe = "dist/minab-transcribe-0.1.1-windows-x64-setup.exe"
+          shutil.copy2(installers[0], out_exe)
+          print(f"Created {out_exe} ({os.path.getsize(out_exe)} bytes)")
           EOF
 
-      - name: Upload Windows package
+      - name: Upload Windows packages
         uses: actions/upload-artifact@v4
         with:
           name: minab-transcribe-windows-x64
-          path: dist/minab-transcribe-windows-x64.zip
+          path: |
+            dist/minab-transcribe-0.1.1-windows-x64-portable.zip
+            dist/minab-transcribe-0.1.1-windows-x64-setup.exe

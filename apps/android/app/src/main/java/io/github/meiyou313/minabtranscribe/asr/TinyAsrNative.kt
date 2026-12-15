@@ -16,16 +16,24 @@ object TinyAsrNative {
 
     external fun nativeFreeModel(modelHandle: Long)
 
+    external fun nativeLoadLid(lidBytes: ByteArray, vadBytes: ByteArray?): Long
+
+    external fun nativeIdentifyLanguage(lidHandle: Long, pcm16k: FloatArray): ByteArray
+
+    external fun nativeFreeLid(lidHandle: Long)
+
     external fun nativeStartSession(modelHandle: Long, langs: String, beam: Int): Long
 
-    external fun nativePushAudio(sessionHandle: Long, pcm16k: FloatArray): String
+    external fun nativePushAudio(sessionHandle: Long, pcm16k: FloatArray): ByteArray
 
-    external fun nativeFinishSession(sessionHandle: Long): String
+    external fun nativeFinishSession(sessionHandle: Long): ByteArray
+
+    external fun nativeCancelFile()
 
     external fun nativeTranscribeFile(
         modelHandle: Long,
         pcm16k: FloatArray,
         langs: String,
         beam: Int
-    ): String
+    ): ByteArray
 }

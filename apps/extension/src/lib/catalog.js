@@ -1,27 +1,15 @@
 import { deleteModelFile, getModelFile, listInstalledKeys, putModelFile } from "./db.js";
 
-export const BASE_URL =
-  "https://raw.githubusercontent.com/dkaraush/tinyasr/fe093cb214523821999dc66caca0a5ba0d87c07e/models/";
+const api = globalThis.browser ?? globalThis.chrome;
+let cachedCatalog = null;
+let currentAbort = null;
 
-export const SUPPORT = {
-  vad: { id: "silero_vad", file: "silero_vad.onnx", gz: "silero_vad.onnx.gz" },
-  para: { id: "tinypar", file: "tinypar.tpar", gz: "tinypar.tpar.gz" }
-};
-
-export const MODELS = [
-  { id: "fa", file: "fa.tzf", gz: "fa.tzf.gz", sizeMb: 34.16, languages: ["fa"], nameFa: "فارسی (دقت بالا)", nameEn: "Persian (Dedicated)" },
-  { id: "en-fa", file: "en-fa.tzf", gz: "en-fa.tzf.gz", sizeMb: 28.72, languages: ["en", "fa"], nameFa: "فارسی + انگلیسی", nameEn: "English + Persian" },
-  { id: "en-es-it-pt", file: "en-es-it-pt.tzf", gz: "en-es-it-pt.tzf.gz", sizeMb: 30.71, languages: ["en", "es", "it", "pt"], nameFa: "انگلیسی، اسپانیایی، ایتالیایی، پرتغالی", nameEn: "English, Spanish, Italian, Portuguese" },
-  { id: "ar", file: "ar.tzf", gz: "ar.tzf.gz", sizeMb: 29.84, languages: ["ar"], nameFa: "عربی", nameEn: "Arabic" },
-  { id: "tr-az", file: "tr-az.tzf", gz: "tr-az.tzf.gz", sizeMb: 29.86, languages: ["tr", "az"], nameFa: "ترکی و آذربایجانی", nameEn: "Turkish + Azerbaijani" },
-  { id: "ku", file: "ku.tzf", gz: "ku.tzf.gz", sizeMb: 35.08, languages: ["ku", "ckb", "kmr"], nameFa: "کردی (سورانی و کرمانجی)", nameEn: "Kurdish" },
-  { id: "fr-de", file: "fr-de.tzf", gz: "fr-de.tzf.gz", sizeMb: 30.78, languages: ["fr", "de"], nameFa: "فرانسوی و آلمانی", nameEn: "French + German" },
-  { id: "en-ru-uk", file: "en-ru-uk.tzf", gz: "en-ru-uk.tzf.gz", sizeMb: 31.85, languages: ["en", "ru", "uk"], nameFa: "انگلیسی، روسی، اوکراینی", nameEn: "English, Russian, Ukrainian" },
-  { id: "hi-mr-ur", file: "hi-mr-ur.tzf", gz: "hi-mr-ur.tzf.gz", sizeMb: 30.37, languages: ["hi", "mr", "ur"], nameFa: "هندی، مراتی، اردو", nameEn: "Hindi, Marathi, Urdu" },
-  { id: "zh", file: "zh.tzf", gz: "zh.tzf.gz", sizeMb: 35.52, languages: ["zh"], nameFa: "چینی", nameEn: "Chinese" },
-  { id: "ja", file: "ja.tzf", gz: "ja.tzf.gz", sizeMb: 36.97, languages: ["ja"], nameFa: "ژاپنی", nameEn: "Japanese" },
-  { id: "ko", file: "ko.tzf", gz: "ko.tzf.gz", sizeMb: 36.02, languages: ["ko"], nameFa: "کره‌ای", nameEn: "Korean" }
-];
+export async function loadModelsCatalog() {
+  if (cachedCatalog) return cachedCatalog;
+  const res = await fetch(api.runtime.getURL("src/data/models-catalog.json"));
+  cachedCatalog = await res.json();
+  return cachedCatalog;
+}
 
 async function gunzipBuffer(gzArrayBuffer) {
   const ds = new DecompressionStream("gzip");
@@ -29,8 +17,8 @@ async function gunzipBuffer(gzArrayBuffer) {
   return await new Response(stream).arrayBuffer();
 }
 
-async function fetchWithProgress(url, label, onProgress) {
-  const res = await fetch(url);
+async function fetchWithProgress(url, label, onProgress, signal) {
+  const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${label}`);
   const total = Number(res.headers.get("content-length") || 0);
   const reader = res.body.getReader();
@@ -55,31 +43,58 @@ async function fetchWithProgress(url, label, onProgress) {
 }
 
 export async function getCatalogStatus() {
+  const cat = await loadModelsCatalog();
   const keys = new Set(await listInstalledKeys());
   return {
-    vadInstalled: keys.has(SUPPORT.vad.file),
-    paraInstalled: keys.has(SUPPORT.para.file),
-    models: MODELS.map((m) => ({ ...m, installed: keys.has(m.file) }))
+    vadInstalled: keys.has(cat.support.vad.file),
+    paraInstalled: keys.has(cat.support.para.file),
+    lidInstalled: keys.has(cat.support.lid.file),
+    models: cat.models.map((m) => ({ ...m, installed: keys.has(m.file) }))
   };
 }
 
-export async function downloadModelAndSupport(modelEntry, onProgress) {
+export function cancelActiveDownload() {
+  currentAbort?.abort();
+  currentAbort = null;
+}
+
+export async function downloadModelAndSupport(modelId, onProgress) {
+  const cat = await loadModelsCatalog();
   const keys = new Set(await listInstalledKeys());
-  if (!keys.has(SUPPORT.vad.file)) {
-    const vad = await fetchWithProgress(BASE_URL + SUPPORT.vad.gz, "Silero VAD", onProgress);
-    await putModelFile(SUPPORT.vad.file, vad);
-  }
-  if (!keys.has(SUPPORT.para.file)) {
-    try {
-      const para = await fetchWithProgress(BASE_URL + SUPPORT.para.gz, "TinyPar", onProgress);
-      await putModelFile(SUPPORT.para.file, para);
-    } catch {
-      // optional
+  currentAbort = new AbortController();
+  const signal = currentAbort.signal;
+
+  try {
+    if (!keys.has(cat.support.vad.file)) {
+      const vad = await fetchWithProgress(cat.base_url + cat.support.vad.gz_file, "Silero VAD", onProgress, signal);
+      await putModelFile(cat.support.vad.file, vad);
     }
-  }
-  if (!keys.has(modelEntry.file)) {
-    const asr = await fetchWithProgress(BASE_URL + modelEntry.gz, modelEntry.id, onProgress);
-    await putModelFile(modelEntry.file, asr);
+
+    if (modelId === cat.support.lid.id) {
+      if (!keys.has(cat.support.lid.file)) {
+        const lid = await fetchWithProgress(cat.base_url + cat.support.lid.gz_file, "TinyLID", onProgress, signal);
+        await putModelFile(cat.support.lid.file, lid);
+      }
+      return;
+    }
+
+    if (!keys.has(cat.support.para.file)) {
+      try {
+        const para = await fetchWithProgress(cat.base_url + cat.support.para.gz_file, "TinyPar", onProgress, signal);
+        await putModelFile(cat.support.para.file, para);
+      } catch {
+        // optional
+      }
+    }
+
+    const modelEntry = cat.models.find((m) => m.id === modelId);
+    if (!modelEntry) throw new Error(`Unknown model id: ${modelId}`);
+    if (!keys.has(modelEntry.file)) {
+      const asr = await fetchWithProgress(cat.base_url + modelEntry.gz_file, modelEntry.id, onProgress, signal);
+      await putModelFile(modelEntry.file, asr);
+    }
+  } finally {
+    currentAbort = null;
   }
 }
 
@@ -94,14 +109,31 @@ export async function importLocalModelFile(file) {
   return file.name;
 }
 
-export async function removeModel(modelEntry) {
-  await deleteModelFile(modelEntry.file);
+export async function removeModel(fileOrId) {
+  const cat = await loadModelsCatalog();
+  if (fileOrId === cat.support.lid.id) {
+    await deleteModelFile(cat.support.lid.file);
+    return;
+  }
+  const entry = cat.models.find((m) => m.id === fileOrId || m.file === fileOrId);
+  await deleteModelFile(entry ? entry.file : fileOrId);
 }
 
-export async function readModelPayload(modelEntry) {
-  const asr = await getModelFile(modelEntry.file);
-  const vad = await getModelFile(SUPPORT.vad.file);
-  const para = await getModelFile(SUPPORT.para.file);
+export async function readModelPayload(modelId) {
+  const cat = await loadModelsCatalog();
+  const entry = cat.models.find((m) => m.id === modelId);
+  if (!entry) throw new Error(`Unknown model id: ${modelId}`);
+  const asr = await getModelFile(entry.file);
+  const vad = await getModelFile(cat.support.vad.file);
+  const para = await getModelFile(cat.support.para.file);
   if (!asr || !vad) throw new Error("Model or Silero VAD not installed in browser storage");
   return { asr, vad, para };
+}
+
+export async function readLidPayload() {
+  const cat = await loadModelsCatalog();
+  const lid = await getModelFile(cat.support.lid.file);
+  const vad = await getModelFile(cat.support.vad.file);
+  if (!lid) throw new Error("TinyLID is not installed yet");
+  return { lid, vad };
 }

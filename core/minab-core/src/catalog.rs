@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const CATALOG_JSON: &str = include_str!("../../models-catalog.json");
 
@@ -30,6 +31,8 @@ pub struct CatalogModel {
     pub gz_file: String,
     pub size_mb: f64,
     pub languages: Vec<String>,
+    #[serde(default)]
+    pub flags: String,
     pub name_fa: String,
     pub name_en: String,
 }
@@ -47,6 +50,7 @@ pub struct ModelStatus {
     pub file: String,
     pub size_mb: f64,
     pub languages: Vec<String>,
+    pub flags: String,
     pub name_fa: String,
     pub name_en: String,
     pub installed: bool,
@@ -61,6 +65,37 @@ pub struct StoreStatus {
     pub models: Vec<ModelStatus>,
 }
 
+fn dir_is_writable(dir: &Path) -> bool {
+    if fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(".minab_write_probe");
+    match fs::File::create(&probe) {
+        Ok(mut f) => {
+            let ok = f.write_all(b"1").is_ok();
+            drop(f);
+            let _ = fs::remove_file(&probe);
+            ok
+        }
+        Err(_) => false,
+    }
+}
+
+pub fn resolve_models_root() -> Result<PathBuf, String> {
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        let local_models = exe_dir.join("models");
+        if dir_is_writable(&local_models) {
+            return Ok(local_models);
+        }
+    }
+    let base = dirs::data_local_dir()
+        .or_else(dirs::data_dir)
+        .ok_or_else(|| "Unable to locate local app data directory".to_string())?;
+    Ok(base.join("MinabTranscribe").join("models"))
+}
+
 pub struct ModelStore {
     root: PathBuf,
     catalog: Catalog,
@@ -68,10 +103,7 @@ pub struct ModelStore {
 
 impl ModelStore {
     pub fn open_default() -> Result<Self, String> {
-        let base = dirs::data_local_dir()
-            .or_else(dirs::data_dir)
-            .ok_or_else(|| "Unable to locate local app data directory".to_string())?;
-        Self::open_in(base.join("MinabTranscribe").join("models"))
+        Self::open_in(resolve_models_root()?)
     }
 
     pub fn open_in(root: PathBuf) -> Result<Self, String> {
@@ -108,6 +140,7 @@ impl ModelStore {
                 file: m.file.clone(),
                 size_mb: m.size_mb,
                 languages: m.languages.clone(),
+                flags: m.flags.clone(),
                 name_fa: m.name_fa.clone(),
                 name_en: m.name_en.clone(),
                 installed: self.is_installed(&m.file),
@@ -127,7 +160,12 @@ impl ModelStore {
         self.catalog.models.iter().find(|m| m.id == id)
     }
 
-    pub fn ensure_model_and_support<F>(&self, model_id: &str, mut on_progress: F) -> Result<(), String>
+    pub fn ensure_model_and_support<F>(
+        &self,
+        model_id: &str,
+        cancel: &AtomicBool,
+        mut on_progress: F,
+    ) -> Result<(), String>
     where
         F: FnMut(&str, u64, u64),
     {
@@ -138,20 +176,20 @@ impl ModelStore {
 
         if !self.is_installed(&self.catalog.support.vad.file) {
             let vad = &self.catalog.support.vad;
-            self.download_and_gunzip(&vad.gz_file, &vad.file, |d, t| {
+            self.download_and_gunzip(&vad.gz_file, &vad.file, cancel, |d, t| {
                 on_progress(&vad.id, d, t);
             })?;
         }
 
         if !self.is_installed(&self.catalog.support.para.file) {
             let para = &self.catalog.support.para;
-            let _ = self.download_and_gunzip(&para.gz_file, &para.file, |d, t| {
+            let _ = self.download_and_gunzip(&para.gz_file, &para.file, cancel, |d, t| {
                 on_progress(&para.id, d, t);
             });
         }
 
         if !self.is_installed(&model.file) {
-            self.download_and_gunzip(&model.gz_file, &model.file, |d, t| {
+            self.download_and_gunzip(&model.gz_file, &model.file, cancel, |d, t| {
                 on_progress(&model.id, d, t);
             })?;
         }
@@ -159,10 +197,38 @@ impl ModelStore {
         Ok(())
     }
 
-    pub fn download_and_gunzip<F>(&self, gz_name: &str, out_name: &str, mut on_progress: F) -> Result<(), String>
+    pub fn ensure_lid<F>(&self, cancel: &AtomicBool, mut on_progress: F) -> Result<(), String>
+    where
+        F: FnMut(&str, u64, u64),
+    {
+        if !self.is_installed(&self.catalog.support.vad.file) {
+            let vad = &self.catalog.support.vad;
+            self.download_and_gunzip(&vad.gz_file, &vad.file, cancel, |d, t| {
+                on_progress(&vad.id, d, t);
+            })?;
+        }
+        if !self.is_installed(&self.catalog.support.lid.file) {
+            let lid = &self.catalog.support.lid;
+            self.download_and_gunzip(&lid.gz_file, &lid.file, cancel, |d, t| {
+                on_progress(&lid.id, d, t);
+            })?;
+        }
+        Ok(())
+    }
+
+    pub fn download_and_gunzip<F>(
+        &self,
+        gz_name: &str,
+        out_name: &str,
+        cancel: &AtomicBool,
+        mut on_progress: F,
+    ) -> Result<(), String>
     where
         F: FnMut(u64, u64),
     {
+        if cancel.load(Ordering::Relaxed) {
+            return Err("Download cancelled".to_string());
+        }
         let url = format!("{}{}", self.catalog.base_url, gz_name);
         let resp = ureq::get(&url)
             .call()
@@ -179,6 +245,9 @@ impl ModelStore {
         let mut downloaded: u64 = 0;
 
         loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err("Download cancelled".to_string());
+            }
             let n = reader
                 .read(&mut buf)
                 .map_err(|e| format!("Network read error for {gz_name}: {e}"))?;
@@ -224,12 +293,22 @@ impl ModelStore {
     }
 
     pub fn delete_model(&self, model_id: &str) -> Result<(), String> {
-        let model = self
-            .find_model(model_id)
-            .ok_or_else(|| format!("Unknown model id: {model_id}"))?;
-        let path = self.model_path(&model.file);
+        let file_name = if model_id == self.catalog.support.lid.id {
+            self.catalog.support.lid.file.clone()
+        } else if model_id == self.catalog.support.para.id {
+            self.catalog.support.para.file.clone()
+        } else if model_id == self.catalog.support.vad.id {
+            self.catalog.support.vad.file.clone()
+        } else {
+            self.find_model(model_id)
+                .ok_or_else(|| format!("Unknown model id: {model_id}"))?
+                .file
+                .clone()
+        };
+
+        let path = self.model_path(&file_name);
         if path.exists() {
-            fs::remove_file(&path).map_err(|e| format!("Failed to remove {}: {e}", model.file))?;
+            fs::remove_file(&path).map_err(|e| format!("Failed to remove {file_name}: {e}"))?;
         }
         Ok(())
     }

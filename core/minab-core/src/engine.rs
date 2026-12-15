@@ -2,9 +2,11 @@ use crate::format::{format_srt, format_text, format_vtt};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 use std::time::Instant;
+use tinyasr::lid::{Mode, Model as LidModel};
 use tinyasr::{Event, Files, Models, Options, Session, Transcription, Word};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -64,6 +66,13 @@ pub struct TranscribeResult {
     pub duration_sec: f32,
     pub elapsed_sec: f32,
     pub words: Vec<WordDto>,
+    pub cancelled: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LidGuess {
+    pub lang: String,
+    pub probability: f32,
 }
 
 pub fn engine_version() -> u32 {
@@ -133,6 +142,7 @@ impl MinabEngine {
         pcm_16k: &[f32],
         langs: &[String],
         beam: usize,
+        cancel: Option<&AtomicBool>,
         mut on_progress: F,
     ) -> TranscribeResult
     where
@@ -143,14 +153,19 @@ impl MinabEngine {
         let beam_width = if beam == 0 {
             tinyasr::DEFAULT_BEAM
         } else {
-            beam
+            beam.clamp(1, 12)
         };
 
         let mut words_all: Vec<WordDto> = Vec::new();
         let mut tx = Transcription::new(&self.models, pcm_16k, &lang_refs, beam_width);
         let duration_sec = tx.duration();
+        let mut cancelled = false;
 
         while let Some(piece) = tx.next() {
+            if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+                cancelled = true;
+                break;
+            }
             let chunk: Vec<WordDto> = piece.iter().map(WordDto::from).collect();
             words_all.extend(chunk.iter().cloned());
             let progress = if duration_sec > 0.0 {
@@ -175,11 +190,60 @@ impl MinabEngine {
             duration_sec,
             elapsed_sec,
             words: words_all,
+            cancelled,
         }
     }
 
     pub fn start_live(&self, langs: Vec<String>, beam: usize, low_cpu: bool) -> LiveSession {
         LiveSession::start(Arc::clone(&self.models), langs, beam, low_cpu)
+    }
+}
+
+pub struct TinyLidEngine {
+    model: LidModel,
+}
+
+impl TinyLidEngine {
+    pub fn load_from_files(lid_path: &Path, vad_path: Option<&Path>) -> Result<Self, String> {
+        let lid_bytes =
+            fs::read(lid_path).map_err(|e| format!("Failed to read TinyLID model: {e}"))?;
+        let mut model = LidModel::from_bytes(&lid_bytes).map_err(|e| e.to_string())?;
+        if let Some(vp) = vad_path
+            && vp.is_file()
+        {
+            let vad_bytes =
+                fs::read(vp).map_err(|e| format!("Failed to read VAD for TinyLID: {e}"))?;
+            model.set_vad(&vad_bytes).map_err(|e| e.to_string())?;
+        }
+        let n_threads = std::thread::available_parallelism()
+            .map(|n| n.get().clamp(1, 4))
+            .unwrap_or(2);
+        model.set_threads(n_threads);
+        Ok(Self { model })
+    }
+
+    pub fn identify_top(&self, pcm_16k: &[f32], n: usize) -> Vec<LidGuess> {
+        let speech_owned;
+        let target: &[f32] = if self.model.has_vad() {
+            match self.model.speech(pcm_16k) {
+                Some(s) if s.len() >= 4000 => {
+                    speech_owned = s;
+                    &speech_owned
+                }
+                _ => pcm_16k,
+            }
+        } else {
+            pcm_16k
+        };
+        let probs = self.model.predict_parallel(target, Mode::Fast);
+        self.model
+            .top(&probs, n.max(1))
+            .into_iter()
+            .map(|(lang, probability)| LidGuess {
+                lang: lang.to_string(),
+                probability,
+            })
+            .collect()
     }
 }
 
@@ -204,7 +268,7 @@ impl LiveSession {
                 opts.start_lang = first.clone();
             }
             if beam > 0 {
-                opts.beam = beam;
+                opts.beam = beam.clamp(1, 12);
             }
             opts.low_cpu = low_cpu;
             opts.clock = Some(Box::new(move || t0.elapsed().as_secs_f64()));

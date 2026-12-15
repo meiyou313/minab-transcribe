@@ -27,131 +27,43 @@
     }
   },
   "models": [
-    {
-      "id": "fa",
-      "file": "fa.tzf",
-      "gz_file": "fa.tzf.gz",
-      "size_mb": 34.16,
-      "languages": ["fa"],
-      "name_fa": "فارسی (دقت بالا)",
-      "name_en": "Persian (Dedicated)"
-    },
-    {
-      "id": "en-fa",
-      "file": "en-fa.tzf",
-      "gz_file": "en-fa.tzf.gz",
-      "size_mb": 28.72,
-      "languages": ["en", "fa"],
-      "name_fa": "فارسی + انگلیسی (دوزبانه)",
-      "name_en": "English + Persian (Bilingual)"
-    },
-    {
-      "id": "en-es-it-pt",
-      "file": "en-es-it-pt.tzf",
-      "gz_file": "en-es-it-pt.tzf.gz",
-      "size_mb": 30.71,
-      "languages": ["en", "es", "it", "pt"],
-      "name_fa": "انگلیسی، اسپانیایی، ایتالیایی، پرتغالی",
-      "name_en": "English, Spanish, Italian, Portuguese"
-    },
-    {
-      "id": "ar",
-      "file": "ar.tzf",
-      "gz_file": "ar.tzf.gz",
-      "size_mb": 29.84,
-      "languages": ["ar"],
-      "name_fa": "عربی",
-      "name_en": "Arabic"
-    },
-    {
-      "id": "tr-az",
-      "file": "tr-az.tzf",
-      "gz_file": "tr-az.tzf.gz",
-      "size_mb": 29.86,
-      "languages": ["tr", "az"],
-      "name_fa": "ترکی استانبولی و آذربایجانی",
-      "name_en": "Turkish + Azerbaijani"
-    },
-    {
-      "id": "ku",
-      "file": "ku.tzf",
-      "gz_file": "ku.tzf.gz",
-      "size_mb": 35.08,
-      "languages": ["ku", "ckb", "kmr"],
-      "name_fa": "کردی (سورانی و کرمانجی)",
-      "name_en": "Kurdish (Sorani & Kurmanji)"
-    },
-    {
-      "id": "fr-de",
-      "file": "fr-de.tzf",
-      "gz_file": "fr-de.tzf.gz",
-      "size_mb": 30.78,
-      "languages": ["fr", "de"],
-      "name_fa": "فرانسوی و آلمانی",
-      "name_en": "French + German"
-    },
-    {
-      "id": "en-ru-uk",
-      "file": "en-ru-uk.tzf",
-      "gz_file": "en-ru-uk.tzf.gz",
-      "size_mb": 31.85,
-      "languages": ["en", "ru", "uk"],
-      "name_fa": "انگلیسی، روسی، اوکراینی",
-      "name_en": "English, Russian, Ukrainian"
-    },
-    {
-      "id": "hi-mr-ur",
-      "file": "hi-mr-ur.tzf",
-      "gz_file": "hi-mr-ur.tzf.gz",
-      "size_mb": 30.37,
-      "languages": ["hi", "mr", "ur"],
-      "name_fa": "هندی، مراتی، اردو",
-      "name_en": "Hindi, Marathi, Urdu"
-    },
-    {
-      "id": "zh",
-      "file": "zh.tzf",
-      "gz_file": "zh.tzf.gz",
-      "size_mb": 35.52,
-      "languages": ["zh"],
-      "name_fa": "چینی (ماندارین)",
-      "name_en": "Chinese (Mandarin)"
-    },
-    {
-      "id": "ja",
-      "file": "ja.tzf",
-      "gz_file": "ja.tzf.gz",
-      "size_mb": 36.97,
-      "languages": ["ja"],
-      "name_fa": "ژاپنی",
-      "name_en": "Japanese"
-    },
-    {
-      "id": "ko",
-      "file": "ko.tzf",
-      "gz_file": "ko.tzf.gz",
-      "size_mb": 36.02,
-      "languages": ["ko"],
-      "name_fa": "کره‌ای",
-      "name_en": "Korean"
-    },
-    {
-      "id": "tg",
-      "file": "tg.tzf",
-      "gz_file": "tg.tzf.gz",
-      "size_mb": 35.04,
-      "languages": ["tg"],
-      "name_fa": "تاجیکی",
-      "name_en": "Tajik"
-    },
-    {
-      "id": "tk",
-      "file": "tk.tzf",
-      "gz_file": "tk.tzf.gz",
-      "size_mb": 35.07,
-      "languages": ["tk"],
-      "name_fa": "ترکمنی",
-      "name_en": "Turkmen"
-    }
+    { "id": "fa", "file": "fa.tzf", "gz_file": "fa.tzf.gz", "size_mb": 34.16, "languages": ["fa"], "flags": "🇮🇷", "name_fa": "فارسی (تخصصی و دقیق)", "name_en": "Persian (Dedicated)" },
+    { "id": "en-fa", "file": "en-fa.tzf", "gz_file": "en-fa.tzf.gz", "size_mb": 28.72, "languages": ["en", "fa"], "flags": "🇮🇷🇺🇸", "name_fa": "فارسی + انگلیسی (دوزبانه)", "name_en": "English + Persian" },
+    { "id": "en-es-it-pt", "file": "en-es-it-pt.tzf", "gz_file": "en-es-it-pt.tzf.gz", "size_mb": 30.71, "languages": ["en", "es", "it", "pt"], "flags": "🇺🇸🇪🇸🇮🇹🇵🇹", "name_fa": "انگلیسی، اسپانیایی، ایتالیایی، پرتغالی", "name_en": "English, Spanish, Italian, Portuguese" },
+    { "id": "ar", "file": "ar.tzf", "gz_file": "ar.tzf.gz", "size_mb": 29.84, "languages": ["ar"], "flags": "🇸🇦", "name_fa": "عربی", "name_en": "Arabic" },
+    { "id": "tr-az", "file": "tr-az.tzf", "gz_file": "tr-az.tzf.gz", "size_mb": 29.86, "languages": ["tr", "az"], "flags": "🇹🇷🇦🇿", "name_fa": "ترکی استانبولی و آذربایجانی", "name_en": "Turkish + Azerbaijani" },
+    { "id": "ku", "file": "ku.tzf", "gz_file": "ku.tzf.gz", "size_mb": 35.08, "languages": ["ku", "ckb", "kmr"], "flags": "🇮🇶🇹🇷", "name_fa": "کردی (سورانی و کرمانجی)", "name_en": "Kurdish (Sorani & Kurmanji)" },
+    { "id": "fr-de", "file": "fr-de.tzf", "gz_file": "fr-de.tzf.gz", "size_mb": 30.78, "languages": ["fr", "de"], "flags": "🇫🇷🇩🇪", "name_fa": "فرانسوی و آلمانی", "name_en": "French + German" },
+    { "id": "en-ru-uk", "file": "en-ru-uk.tzf", "gz_file": "en-ru-uk.tzf.gz", "size_mb": 31.85, "languages": ["en", "ru", "uk"], "flags": "🇺🇸🇷🇺🇺🇦", "name_fa": "انگلیسی، روسی، اوکراینی", "name_en": "English, Russian, Ukrainian" },
+    { "id": "hi-mr-ur", "file": "hi-mr-ur.tzf", "gz_file": "hi-mr-ur.tzf.gz", "size_mb": 30.37, "languages": ["hi", "mr", "ur"], "flags": "🇮🇳🇵🇰", "name_fa": "هندی، مراتی، اردو", "name_en": "Hindi, Marathi, Urdu" },
+    { "id": "zh", "file": "zh.tzf", "gz_file": "zh.tzf.gz", "size_mb": 35.52, "languages": ["zh"], "flags": "🇨🇳", "name_fa": "چینی (ماندارین)", "name_en": "Chinese (Mandarin)" },
+    { "id": "yue", "file": "yue.tzf", "gz_file": "yue.tzf.gz", "size_mb": 37.89, "languages": ["yue"], "flags": "🇭🇰", "name_fa": "چینی کانتونی", "name_en": "Cantonese" },
+    { "id": "ja", "file": "ja.tzf", "gz_file": "ja.tzf.gz", "size_mb": 36.97, "languages": ["ja"], "flags": "🇯🇵", "name_fa": "ژاپنی", "name_en": "Japanese" },
+    { "id": "ko", "file": "ko.tzf", "gz_file": "ko.tzf.gz", "size_mb": 36.02, "languages": ["ko"], "flags": "🇰🇷", "name_fa": "کره‌ای", "name_en": "Korean" },
+    { "id": "id-ms", "file": "id-ms.tzf", "gz_file": "id-ms.tzf.gz", "size_mb": 29.86, "languages": ["id", "ms"], "flags": "🇮🇩🇲🇾", "name_fa": "اندونزیایی و مالایی", "name_en": "Indonesian + Malay" },
+    { "id": "vi", "file": "vi.tzf", "gz_file": "vi.tzf.gz", "size_mb": 35.09, "languages": ["vi"], "flags": "🇻🇳", "name_fa": "ویتنامی", "name_en": "Vietnamese" },
+    { "id": "th-lo", "file": "th-lo.tzf", "gz_file": "th-lo.tzf.gz", "size_mb": 35.10, "languages": ["th", "lo"], "flags": "🇹🇭🇱🇦", "name_fa": "تایلندی و لائو", "name_en": "Thai + Lao" },
+    { "id": "my", "file": "my.tzf", "gz_file": "my.tzf.gz", "size_mb": 34.18, "languages": ["my"], "flags": "🇲🇲", "name_fa": "برمه‌ای (میانمار)", "name_en": "Burmese" },
+    { "id": "en-km", "file": "en-km.tzf", "gz_file": "en-km.tzf.gz", "size_mb": 28.73, "languages": ["en", "km"], "flags": "🇺🇸🇰🇭", "name_fa": "انگلیسی و خمر (کامبوج)", "name_en": "English + Khmer" },
+    { "id": "bn", "file": "bn.tzf", "gz_file": "bn.tzf.gz", "size_mb": 34.17, "languages": ["bn"], "flags": "🇧🇩", "name_fa": "بنگالی", "name_en": "Bengali" },
+    { "id": "gu-bn-pa-si-or-as", "file": "gu-bn-pa-si-or-as.tzf", "gz_file": "gu-bn-pa-si-or-as.tzf.gz", "size_mb": 36.52, "languages": ["gu", "bn", "pa", "si", "or", "as"], "flags": "🇮🇳🇱🇰", "name_fa": "گجراتی، بنگالی، پنجابی، سینهالی، اوریا، آسامی", "name_en": "Gujarati, Bengali, Punjabi, Sinhala, Odia, Assamese" },
+    { "id": "ta-te-kn-ml", "file": "ta-te-kn-ml.tzf", "gz_file": "ta-te-kn-ml.tzf.gz", "size_mb": 36.95, "languages": ["ta", "te", "kn", "ml"], "flags": "🇮🇳", "name_fa": "تامیلی، تلوگو، کانادایی، مالایالم", "name_en": "Tamil, Telugu, Kannada, Malayalam" },
+    { "id": "nl-sv-no-da-is-af", "file": "nl-sv-no-da-is-af.tzf", "gz_file": "nl-sv-no-da-is-af.tzf.gz", "size_mb": 36.50, "languages": ["nl", "sv", "no", "da", "is", "af"], "flags": "🇳🇱🇸🇪🇳🇴🇩🇰🇮🇸🇿🇦", "name_fa": "هلندی، سوئدی، نروژی، دانمارکی، ایسلندی، آفریکانس", "name_en": "Dutch, Swedish, Norwegian, Danish, Icelandic, Afrikaans" },
+    { "id": "pl-cs-sk", "file": "pl-cs-sk.tzf", "gz_file": "pl-cs-sk.tzf.gz", "size_mb": 30.34, "languages": ["pl", "cs", "sk"], "flags": "🇵🇱🇨🇿🇸🇰", "name_fa": "لهستانی، چکی، اسلواکی", "name_en": "Polish, Czech, Slovak" },
+    { "id": "bg-sr-hr-bs-sl-mk", "file": "bg-sr-hr-bs-sl-mk.tzf", "gz_file": "bg-sr-hr-bs-sl-mk.tzf.gz", "size_mb": 35.09, "languages": ["bg", "sr", "hr", "bs", "sl", "mk"], "flags": "🇧🇬🇷🇸🇭🇷🇧🇦🇸🇮🇲🇰", "name_fa": "بلغاری، صربی، کرواتی، بوسنیایی، اسلوونیایی، مقدونی", "name_en": "Bulgarian, Serbian, Croatian, Bosnian, Slovenian, Macedonian" },
+    { "id": "hu-fi-et", "file": "hu-fi-et.tzf", "gz_file": "hu-fi-et.tzf.gz", "size_mb": 36.02, "languages": ["hu", "fi", "et"], "flags": "🇭🇺🇫🇮🇪🇪", "name_fa": "مجاری، فنلاندی، استونیایی", "name_en": "Hungarian, Finnish, Estonian" },
+    { "id": "ro-sq", "file": "ro-sq.tzf", "gz_file": "ro-sq.tzf.gz", "size_mb": 35.10, "languages": ["ro", "sq"], "flags": "🇷🇴🇦🇱", "name_fa": "رومانیایی و آلبانیایی", "name_en": "Romanian + Albanian" },
+    { "id": "el", "file": "el.tzf", "gz_file": "el.tzf.gz", "size_mb": 34.18, "languages": ["el"], "flags": "🇬🇷", "name_fa": "یونانی", "name_en": "Greek" },
+    { "id": "he", "file": "he.tzf", "gz_file": "he.tzf.gz", "size_mb": 36.05, "languages": ["he"], "flags": "🇮🇱", "name_fa": "عبری", "name_en": "Hebrew" },
+    { "id": "ka-hy", "file": "ka-hy.tzf", "gz_file": "ka-hy.tzf.gz", "size_mb": 35.11, "languages": ["ka", "hy"], "flags": "🇬🇪🇦🇲", "name_fa": "گرجی و ارمنی", "name_en": "Georgian + Armenian" },
+    { "id": "kk-ky", "file": "kk-ky.tzf", "gz_file": "kk-ky.tzf.gz", "size_mb": 36.02, "languages": ["kk", "ky"], "flags": "🇰🇿🇰🇬", "name_fa": "قزاقی و قرقیزی", "name_en": "Kazakh + Kyrgyz" },
+    { "id": "uz", "file": "uz.tzf", "gz_file": "uz.tzf.gz", "size_mb": 32.61, "languages": ["uz"], "flags": "🇺🇿", "name_fa": "ازبکی", "name_en": "Uzbek" },
+    { "id": "tg", "file": "tg.tzf", "gz_file": "tg.tzf.gz", "size_mb": 35.04, "languages": ["tg"], "flags": "🇹🇯", "name_fa": "تاجیکی", "name_en": "Tajik" },
+    { "id": "tk", "file": "tk.tzf", "gz_file": "tk.tzf.gz", "size_mb": 35.07, "languages": ["tk"], "flags": "🇹🇲", "name_fa": "ترکمنی", "name_en": "Turkmen" },
+    { "id": "tt-ba", "file": "tt-ba.tzf", "gz_file": "tt-ba.tzf.gz", "size_mb": 36.01, "languages": ["tt", "ba"], "flags": "🏳️", "name_fa": "تاتاری و باشقیری", "name_en": "Tatar + Bashkir" },
+    { "id": "mn", "file": "mn.tzf", "gz_file": "mn.tzf.gz", "size_mb": 35.01, "languages": ["mn"], "flags": "🇲🇳", "name_fa": "مغولی", "name_en": "Mongolian" },
+    { "id": "be", "file": "be.tzf", "gz_file": "be.tzf.gz", "size_mb": 35.07, "languages": ["be"], "flags": "🇧🇾", "name_fa": "بلاروسی", "name_en": "Belarusian" },
+    { "id": "lt-lv", "file": "lt-lv.tzf", "gz_file": "lt-lv.tzf.gz", "size_mb": 35.10, "languages": ["lt", "lv"], "flags": "🇱🇹🇱🇻", "name_fa": "لیتوانیایی و لتونیایی", "name_en": "Lithuanian + Latvian" },
+    { "id": "am", "file": "am.tzf", "gz_file": "am.tzf.gz", "size_mb": 35.03, "languages": ["am"], "flags": "🇪🇹", "name_fa": "امهری (اتیوپی)", "name_en": "Amharic" }
   ]
 }
